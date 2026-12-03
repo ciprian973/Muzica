@@ -127,12 +127,23 @@ main{width:100%;max-width:460px;margin:auto 0;display:flex;flex-direction:column
   .lyrics-body .nw{white-space:nowrap}
   .lyrics-body p+p{margin-top:1.25em}
   footer{width:100%;max-width:460px;margin-top:34px;padding-top:12px;border-top:1px solid rgba(36,28,23,.45);font-size:.8rem;color:var(--muted);text-align:center}
+  .share{width:100%;margin-top:12px;padding:12px;border:2px dashed var(--accent);border-radius:4px;background:rgba(255,252,244,.45)}
+  .share input{display:block;width:100%;margin-top:10px;font:.9rem/1.3 var(--serif);padding:9px 10px;border:1px solid rgba(36,28,23,.35);border-radius:4px;background:#fffaf0;color:var(--ink);text-align:center}
   [hidden]{display:none!important}
   </style>
   <div class="actions">
     <button type="button" id="lyricsBtn" aria-expanded="false" aria-controls="lyrics"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M5 6h14M5 11h14M5 16h9"/></svg>Versuri</button>
-    <button type="button" id="shareBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="5.5" r="2.6"/><circle cx="18" cy="18.5" r="2.6"/><path d="m8.4 10.8 7.2-4M8.4 13.2l7.2 4"/></g></svg>Distribuie</button>
+    <button type="button" id="shareBtn" aria-expanded="false" aria-controls="share"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="5.5" r="2.6"/><circle cx="18" cy="18.5" r="2.6"/><path d="m8.4 10.8 7.2-4M8.4 13.2l7.2 4"/></g></svg>Distribuie</button>
     <a href="audio.mp3" download="ciprian973-dor-de-cluj.mp3"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg>Descarcă</a>
+  </div>
+  <div class="share" id="share" hidden>
+    <div class="actions" style="margin-top:0">
+      <a id="shWa" href="#" target="_blank" rel="noopener">WhatsApp</a>
+      <a id="shFb" href="#" target="_blank" rel="noopener">Facebook</a>
+      <button type="button" id="shCopy">Copiază linkul</button>
+      <button type="button" id="shMore" hidden>Alte aplicații</button>
+    </div>
+    <input id="shUrl" type="text" readonly aria-label="Linkul piesei">
   </div>
   <section class="lyrics" id="lyrics" hidden aria-label="Versuri">
     <span class="rule" aria-hidden="true"></span>
@@ -186,13 +197,21 @@ main{width:100%;max-width:460px;margin:auto 0;display:flex;flex-direction:column
   }catch(e){}}
   var lb=document.getElementById('lyricsBtn'),ly=document.getElementById('lyrics');
   lb.addEventListener('click',function(){var open=ly.hidden;ly.hidden=!open;lb.setAttribute('aria-expanded',String(open));if(open)ly.scrollIntoView({behavior:'smooth',block:'start'})});
-  var sb=document.getElementById('shareBtn'),label=sb.lastChild;
-  sb.addEventListener('click',function(){
-    var url=location.href.split('#')[0];
-    if(navigator.share){navigator.share({title:document.title,url:url}).catch(function(){});return}
-    function done(){var o=label.textContent;label.textContent='Copiat ✓';setTimeout(function(){label.textContent=o},1800)}
-    if(navigator.clipboard)navigator.clipboard.writeText(url).then(done,function(){});
+  var sb=document.getElementById('shareBtn'),sp=document.getElementById('share'),
+      og=document.querySelector('meta[property="og:url"]'),
+      url=(og&&og.content)||location.href.split('#')[0].split('?')[0],title=document.title,
+      su=document.getElementById('shUrl'),cp=document.getElementById('shCopy'),more=document.getElementById('shMore');
+  document.getElementById('shWa').href='https://api.whatsapp.com/send?text='+encodeURIComponent(title+'\n'+url);
+  document.getElementById('shFb').href='https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(url);
+  su.value=url;
+  sb.addEventListener('click',function(){var open=sp.hidden;sp.hidden=!open;sb.setAttribute('aria-expanded',String(open))});
+  if(navigator.share){more.hidden=false;more.addEventListener('click',function(){navigator.share({title:title,text:title,url:url}).catch(function(){})})}
+  cp.addEventListener('click',function(){
+    function ok(){var o=cp.textContent;cp.textContent='Copiat ✓';setTimeout(function(){cp.textContent=o},1800)}
+    function manual(){su.focus();su.select();try{su.setSelectionRange(0,9999)}catch(e){}try{if(document.execCommand('copy')){ok();return}}catch(e){}cp.textContent='Ține apăsat pe link ↓'}
+    if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(url).then(ok,manual);else manual();
   });
+  su.addEventListener('focus',function(){su.select()});
 })();
 </script>
 </body>
