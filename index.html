@@ -69,6 +69,18 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 input[type=range]:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
 .times{font-size:.92rem;font-variant-numeric:tabular-nums;margin-top:2px;white-space:nowrap;text-align:left}
 .err{color:#8f1d10;font-size:.9rem;margin-top:10px}
+/* egalizator: presetări ca pastile; cele 5 bare mici arată curba aleasă */
+.eq{display:flex;align-items:center;gap:10px;width:100%;margin-top:12px}
+.eq-label{font-family:var(--display);text-transform:uppercase;font-size:.95rem;letter-spacing:.04em;color:var(--muted);flex:none}
+.eq-viz{display:flex;align-items:center;gap:2px;height:24px;flex:none}
+.eq-viz i{display:block;width:4px;height:50%;background:var(--accent);border-radius:1px;transition:height .3s ease,background .4s}
+.eq-chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:1;padding:3px 2px;-webkit-mask-image:linear-gradient(to right,#000 85%,transparent);mask-image:linear-gradient(to right,#000 85%,transparent)}
+.eq-chips::-webkit-scrollbar{display:none}
+.eq-chips button{flex:none;font-family:var(--display);font-size:.95rem;letter-spacing:.03em;line-height:1;color:var(--accent);background:rgba(255,252,244,.35);border:1.5px solid var(--accent);border-radius:999px;padding:8px 13px;min-height:36px;cursor:pointer}
+.eq-chips button:last-child{margin-right:24px}
+.eq-chips button[aria-pressed=true]{background:var(--accent);color:#fff8ec}
+.eq-chips button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.eq-note{font-size:.85rem;color:var(--muted);margin-top:6px}
 .actions{display:flex;flex-wrap:wrap;gap:10px;width:100%;margin-top:20px;font-size:clamp(.98rem,4.3vw,1.12rem)}
 .actions>*{flex:1 1 0;min-width:max-content}
 .actions button,.actions a{font-family:var(--display);font-size:1em;white-space:nowrap;letter-spacing:.025em;line-height:1;color:var(--accent);background:rgba(255,252,244,.35);
@@ -150,6 +162,19 @@ footer{max-width:460px;margin:34px auto 0;padding-top:12px;border-top:1px solid 
       <input id="seek" type="range" min="0" max="1000" step="1" value="0" aria-label="Poziția în piesă">
       <p class="times" style="text-align:center"><span id="cur">0:00</span> / <span id="dur">–:––</span></p>
     </div>
+    <div class="eq" role="group" aria-labelledby="eqLabel">
+      <span class="eq-label" id="eqLabel">Sunet</span>
+      <span class="eq-viz" id="eqViz" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+      <div class="eq-chips" id="eqChips">
+        <button type="button" data-p="normal" aria-pressed="true">Normal</button>
+        <button type="button" data-p="rock" aria-pressed="false">Rock</button>
+        <button type="button" data-p="folk" aria-pressed="false">Folk</button>
+        <button type="button" data-p="voce" aria-pressed="false">Voce</button>
+        <button type="button" data-p="bas" aria-pressed="false">Bas</button>
+        <button type="button" data-p="difuzor" aria-pressed="false" title="Pentru difuzorul telefonului">Difuzor</button>
+      </div>
+    </div>
+    <p class="eq-note" id="eqNote" hidden>Browserul acesta nu permite egalizarea sunetului.</p>
     <p class="err" id="err" role="alert" hidden>Piesa nu a putut fi încărcată. Reîncearcă peste câteva momente.</p>
     <div class="actions">
       <button type="button" id="lyricsBtn" aria-expanded="false" aria-controls="lyrics">Versuri</button>
@@ -222,6 +247,33 @@ footer{max-width:460px;margin:34px auto 0;padding-top:12px;border-top:1px solid 
     if('mediaSession' in navigator){try{navigator.mediaSession.metadata=new MediaMetadata({title:s.title,artist:s.artist||'Ciprian973',album:'Ciprian973',artwork:[{src:new URL(s.slug+'/cover.jpg',location.href).href,sizes:'1000x1000',type:'image/jpeg'}]})}catch(e){}}
     if(autoplay){var p=a.play();if(p&&p.catch)p.catch(function(){})}
   }
+  // ---------- egalizator (5 benzi). Fără egalizator activ, sunetul nu trece prin Web Audio deloc:
+  // pe iPhone, redarea prin Web Audio se poate opri când se blochează ecranul.
+  var BANDS=[[60,'lowshelf'],[250,'peaking'],[1000,'peaking'],[3500,'peaking'],[10000,'highshelf']];
+  var PRESETS={normal:[0,0,0,0,0],rock:[4,1.5,-2,2,3.5],folk:[1,2,.5,2.5,1.5],voce:[-2,-1,2,3.5,1],bas:[6,3,0,0,.5],difuzor:[-4,1,2,2.5,0]};
+  var actx=null,filters=[],pre=null,preset='normal';
+  try{var sp0=localStorage.getItem('muzica.eq');if(PRESETS[sp0])preset=sp0}catch(e){}
+  function graph(){
+    if(actx)return true;var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;
+    try{actx=new AC();var src=actx.createMediaElementSource(a);pre=actx.createGain();src.connect(pre);var node=pre;
+      filters=BANDS.map(function(bd){var f=actx.createBiquadFilter();f.type=bd[1];f.frequency.value=bd[0];f.Q.value=1;node.connect(f);node=f;return f});
+      node.connect(actx.destination);return true}catch(e){actx=null;return false}
+  }
+  function drawEq(){var g=PRESETS[preset];[].forEach.call($('eqViz').children,function(bar,i){bar.style.height=Math.max(12,Math.min(100,50+g[i]*7))+'%'});
+    [].forEach.call($('eqChips').children,function(c){c.setAttribute('aria-pressed',String(c.dataset.p===preset))})}
+  function applyEq(){
+    if(preset==='normal'&&!actx)return;
+    if(!graph()){$('eqNote').hidden=false;return}
+    if(actx.state==='suspended')actx.resume();
+    var g=PRESETS[preset],t=actx.currentTime,mx=Math.max.apply(null,[0].concat(g));
+    filters.forEach(function(f,i){f.gain.setTargetAtTime(g[i],t,.08)});
+    pre.gain.setTargetAtTime(Math.pow(10,-mx*.8/20),t,.08);   // rezervă, ca amplificarea să nu distorsioneze
+  }
+  [].forEach.call($('eqChips').children,function(c){c.addEventListener('click',function(){
+    preset=c.dataset.p;try{localStorage.setItem('muzica.eq',preset)}catch(e){}drawEq();applyEq()})});
+  drawEq();
+  a.addEventListener('play',function(){if(preset!=='normal'||actx)applyEq()});
+
   function toggle(){if(idx<0)return;if(a.paused){var p=a.play();if(p&&p.catch)p.catch(function(){})}else a.pause()}
   play.addEventListener('click',function(){play.classList.remove('stamp');void play.offsetWidth;play.classList.add('stamp');toggle()});
   $('prev').addEventListener('click',function(){if(a.currentTime>4){a.currentTime=0}else load(idx-1,!a.paused)});
