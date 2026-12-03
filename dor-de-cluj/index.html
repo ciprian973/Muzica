@@ -120,9 +120,12 @@ main{width:100%;max-width:460px;margin:auto 0;display:flex;flex-direction:column
   .actions [aria-expanded=true]{background:var(--accent);color:#fff8ec}
   .actions button:focus-visible,.actions a:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
   .lyrics{width:100%;margin-top:24px}
-  .lyrics-body{padding:22px 4px 24px;font-size:clamp(1rem,4.3vw,1.1rem);line-height:1.6}
-  .lyrics-body .l{display:block;text-wrap:balance;margin-bottom:.22em}
-  .lyrics-body p+p{margin-top:1.15em}
+  /* versuri: coloană aliniată la stânga, centrată pe pagină; un vers prea lung continuă pe rândul următor,
+     retras spre dreapta, ca să nu fie confundat cu versul următor; cuvintele cu cratimă nu se rup */
+  .lyrics-body{padding:22px 0 24px;font-size:clamp(1rem,4.2vw,1.08rem);line-height:1.36;text-align:left;width:fit-content;max-width:100%;margin:0 auto}
+  .lyrics-body .l{display:block;padding-left:1.2em;text-indent:-1.2em;margin-bottom:.42em;text-wrap:pretty}
+  .lyrics-body .nw{white-space:nowrap}
+  .lyrics-body p+p{margin-top:1.25em}
   footer{width:100%;max-width:460px;margin-top:34px;padding-top:12px;border-top:1px solid rgba(36,28,23,.45);font-size:.8rem;color:var(--muted);text-align:center}
   [hidden]{display:none!important}
   </style>
@@ -133,20 +136,20 @@ main{width:100%;max-width:460px;margin:auto 0;display:flex;flex-direction:column
   </div>
   <section class="lyrics" id="lyrics" hidden aria-label="Versuri">
     <span class="rule" aria-hidden="true"></span>
-    <div class="lyrics-body"><p><span class="l">Sfios vin la tine ca-n templul Ardealului,</span><span class="l">Eu, fiu de țărani din fierbintele sud,</span><span class="l">Și Clujul e, tot, hohotire de clopote,</span><span class="l">Și pașii lui Blaga pe străzi se aud.</span></p>
+    <div class="lyrics-body"><p><span class="l">Sfios vin la tine <span class="nw">ca-n</span> templul Ardealului,</span><span class="l">Eu, fiu de țărani din fierbintele sud,</span><span class="l">Și Clujul e, tot, hohotire de clopote,</span><span class="l">Și pașii lui Blaga pe străzi se aud.</span></p>
 <p><span class="l">Ca Iancu aș vrea pe suișul Feleacului</span><span class="l">Să cad furtunos peste Cluj cu un cal,</span><span class="l">Dar astăzi e liniște dulce în inima</span><span class="l">Prea mult pătimitului nostru Ardeal.</span></p>
-<p><span class="l">Ce dor mi-e de Blaga, ce dor mi-e de Cluj,</span><span class="l">Ce dor mi-e de Blaga, ce dor mi-e de Cluj.</span></p>
-<p><span class="l">Același e Clujul, aceiași sunt oamenii,</span><span class="l">Mereu născători și mereu muritori,</span><span class="l">Dar și de-aș avea tot o singură naștere</span><span class="l">Aici aș muri de o mie de ori.</span></p>
-<p><span class="l">Mereu către dealul ciudat al Feleacului</span><span class="l">Atras mi-a fost neamul bătrân de oltean,</span><span class="l">Aici învățară ai mei, toate rudele,</span><span class="l">Dumitru și Ana și Tina și Ioan.</span></p>
-<p><span class="l">Ce dor mi-e de Blaga, ce dor mi-e de Cluj,</span><span class="l">Ce dor mi-e de Blaga, ce dor mi-e de Cluj.</span></p>
+<p><span class="l">Ce dor <span class="nw">mi-e</span> de Blaga, ce dor <span class="nw">mi-e</span> de Cluj,</span><span class="l">Ce dor <span class="nw">mi-e</span> de Blaga, ce dor <span class="nw">mi-e</span> de Cluj.</span></p>
+<p><span class="l">Același e Clujul, aceiași sunt oamenii,</span><span class="l">Mereu născători și mereu muritori,</span><span class="l">Dar și <span class="nw">de-aș</span> avea tot o singură naștere</span><span class="l">Aici aș muri de o mie de ori.</span></p>
+<p><span class="l">Mereu către dealul ciudat al Feleacului</span><span class="l">Atras <span class="nw">mi-a</span> fost neamul bătrân de oltean,</span><span class="l">Aici învățară ai mei, toate rudele,</span><span class="l">Dumitru și Ana și Tina și Ioan.</span></p>
+<p><span class="l">Ce dor <span class="nw">mi-e</span> de Blaga, ce dor <span class="nw">mi-e</span> de Cluj,</span><span class="l">Ce dor <span class="nw">mi-e</span> de Blaga, ce dor <span class="nw">mi-e</span> de Cluj.</span></p>
 <p><span class="l">Când noaptea se lasă tresar amintirile</span><span class="l">Și trec literați spre un magic castel,</span><span class="l">Ce seamănă Clujul în noapte cu creierul,</span><span class="l">Un creier cu gânduri aprinse în el.</span></p>
-<p><span class="l">Și ce n-a fost voie, și clipele libere,</span><span class="l">Și ce-i mulțumire, și ce e reproș</span><span class="l">Se-adună nostalgic la cumpăna nopților</span><span class="l">Când Blaga își murmură pașii sfioși.</span></p>
-<p><span class="l">Ce dor mi-e de Blaga, ce dor mi-e de Cluj,</span><span class="l">Ce dor mi-e de Blaga, ce dor mi-e de Cluj.</span></p>
-<p><span class="l">El trece spre moarte, în marea lui trecere</span><span class="l">Și e printre noi și din nou printre duși,</span><span class="l">Sfios intru-n Cluj ca în templul Ardealului,</span><span class="l">Ce dor mi-e de Blaga, ce dor mi-e de Cluj.</span></p>
-<p><span class="l">Roș-galben-albastre sunt razele Clujului,</span><span class="l">Furtuna din veac mai de preț le făcu,</span><span class="l">Bătrâni înțelepți poartă grija grădinilor,</span><span class="l">Cei tineri pe piept au insig-ne cu „U”.</span></p>
-<p><span class="l">Ce dor mi-e de Blaga, ce dor mi-e de Cluj,</span><span class="l">Ce dor mi-e de Blaga, ce dor mi-e de Cluj.</span></p>
-<p><span class="l">Atât de senin se transcriu tragediile,</span><span class="l">Legendele iartă momentul cel crud,</span><span class="l">Ce simplu cântăm: „Blaga-i mut ca o le-bădă”</span><span class="l">Și pașii lui Blaga prin Cluj se aud.</span></p>
-<p><span class="l">Ce dor mi-e de Blaga, ce dor mi-e de Cluj,</span><span class="l">Ce dor mi-e de Blaga, ce dor mi-e de Cluj.</span><span class="l">Ce dor mi-e de Blaga, ce dor mi-e de Cluj,</span><span class="l">Ce dor mi-e de Blaga, ce dor mi-e de Cluj.</span><span class="l">Ce dor mi-e de Blaga, ce dor mi-e de Cluj,</span><span class="l">Ce dor mi-e de Blaga, ce dor mi-e de Cluj.</span></p></div>
+<p><span class="l">Și ce <span class="nw">n-a</span> fost voie, și clipele libere,</span><span class="l">Și <span class="nw">ce-i</span> mulțumire, și ce e reproș</span><span class="l"><span class="nw">Se-adună</span> nostalgic la cumpăna nopților</span><span class="l">Când Blaga își murmură pașii sfioși.</span></p>
+<p><span class="l">Ce dor <span class="nw">mi-e</span> de Blaga, ce dor <span class="nw">mi-e</span> de Cluj,</span><span class="l">Ce dor <span class="nw">mi-e</span> de Blaga, ce dor <span class="nw">mi-e</span> de Cluj.</span></p>
+<p><span class="l">El trece spre moarte, în marea lui trecere</span><span class="l">Și e printre noi și din nou printre duși,</span><span class="l">Sfios <span class="nw">intru-n</span> Cluj ca în templul Ardealului,</span><span class="l">Ce dor <span class="nw">mi-e</span> de Blaga, ce dor <span class="nw">mi-e</span> de Cluj.</span></p>
+<p><span class="l"><span class="nw">Roș-galben-albastre</span> sunt razele Clujului,</span><span class="l">Furtuna din veac mai de preț le făcu,</span><span class="l">Bătrâni înțelepți poartă grija grădinilor,</span><span class="l">Cei tineri pe piept au insigne cu „U”.</span></p>
+<p><span class="l">Ce dor <span class="nw">mi-e</span> de Blaga, ce dor <span class="nw">mi-e</span> de Cluj,</span><span class="l">Ce dor <span class="nw">mi-e</span> de Blaga, ce dor <span class="nw">mi-e</span> de Cluj.</span></p>
+<p><span class="l">Atât de senin se transcriu tragediile,</span><span class="l">Legendele iartă momentul cel crud,</span><span class="l">Ce simplu cântăm: <span class="nw">„Blaga-i</span> mut ca o lebădă”</span><span class="l">Și pașii lui Blaga prin Cluj se aud.</span></p>
+<p><span class="l">Ce dor <span class="nw">mi-e</span> de Blaga, ce dor <span class="nw">mi-e</span> de Cluj,</span><span class="l">Ce dor <span class="nw">mi-e</span> de Blaga, ce dor <span class="nw">mi-e</span> de Cluj.</span><span class="l">Ce dor <span class="nw">mi-e</span> de Blaga, ce dor <span class="nw">mi-e</span> de Cluj,</span><span class="l">Ce dor <span class="nw">mi-e</span> de Blaga, ce dor <span class="nw">mi-e</span> de Cluj.</span><span class="l">Ce dor <span class="nw">mi-e</span> de Blaga, ce dor <span class="nw">mi-e</span> de Cluj,</span><span class="l">Ce dor <span class="nw">mi-e</span> de Blaga, ce dor <span class="nw">mi-e</span> de Cluj.</span></p></div>
     <span class="rule" aria-hidden="true"></span>
   </section>
 </main>
