@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>Neverending Waltz — Ciprian973</title>
+<meta name="description" content="Ascultă „Neverending Waltz” — Ciprian973.">
+<meta name="referrer" content="no-referrer">
+<link rel="canonical" href="https://ciprian973.github.io/Muzica/neverending-waltz/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Ciprian973">
+<meta property="og:locale" content="ro_RO">
+<meta property="og:title" content="Neverending Waltz — Ciprian973">
+<meta property="og:description" content="Ascultă „Neverending Waltz” — Ciprian973.">
+<meta property="og:url" content="https://ciprian973.github.io/Muzica/neverending-waltz/">
+<meta property="og:image" content="https://ciprian973.github.io/Muzica/neverending-waltz/og.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Neverending Waltz — Ciprian973">
+<meta property="og:audio" content="https://ciprian973.github.io/Muzica/neverending-waltz/audio.mp3">
+<meta property="og:audio:type" content="audio/mpeg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#efe4cd">
+<link rel="icon" href="cover.jpg">
+<link rel="preload" href="fonts/anton-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* Temă: afiș de concert serigrafiat — hârtie, cerneală densă, un singur accent luat din copertă */
+@font-face{font-family:"Anton";src:url("fonts/anton-latin.woff2") format("woff2");font-weight:400;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Anton";src:url("fonts/anton-ro.woff2") format("woff2");font-weight:400;font-display:swap;unicode-range:U+0100-0107,U+010C-010D,U+0118-011B,U+015E-0163,U+017D-017E,U+0218-021B}
+@font-face{font-family:"Source Serif 4";src:url("fonts/source-serif-4-latin.woff2") format("woff2");font-weight:400;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Source Serif 4";src:url("fonts/source-serif-4-ro.woff2") format("woff2");font-weight:400;font-display:swap;unicode-range:U+0100-0107,U+010C-010D,U+0118-011B,U+015E-0163,U+017D-017E,U+0218-021B}
+:root{--accent:#b43e13;--accent-soft:rgba(180,62,19,.2);--paper:#efe4cd;--ink:#241c17;--muted:#5b4e45;
+  --display:"Anton",Impact,"Arial Narrow Bold","Helvetica Neue Condensed",sans-serif;
+  --serif:"Source Serif 4","Iowan Old Style",Georgia,"Times New Roman",serif}
+*{box-sizing:border-box;margin:0;min-width:0}
+html{background:var(--paper)}
+body{min-height:100vh;min-height:100dvh;color:var(--ink);font:17px/1.55 var(--serif);-webkit-font-smoothing:antialiased;
+  background-color:var(--paper);
+  background-image:radial-gradient(ellipse 70% 55% at 50% 38%,rgba(255,251,240,.6),transparent 70%),
+    radial-gradient(circle at 0 0,rgba(140,90,40,.2),transparent 42%),
+    radial-gradient(circle at 100% 100%,rgba(140,90,40,.18),transparent 45%),
+    radial-gradient(circle at 100% 0,rgba(140,90,40,.1),transparent 35%);
+  display:flex;flex-direction:column;align-items:center;
+  padding:max(22px,env(safe-area-inset-top)) 20px max(18px,env(safe-area-inset-bottom));overflow-x:hidden;position:relative}
+body::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:9;opacity:.55;background:url("tex/grain.png") repeat;background-size:128px}
+.rule{display:block;width:100%;height:12px;background:var(--accent);-webkit-mask:url("tex/rule.png") center/100% 100% no-repeat;mask:url("tex/rule.png") center/100% 100% no-repeat}
+.worn{-webkit-mask-image:url("tex/wear.png");mask-image:url("tex/wear.png");-webkit-mask-size:240px;mask-size:240px}
+main{width:100%;max-width:460px;margin:auto 0;display:flex;flex-direction:column;align-items:center;text-align:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+  .cover{position:relative;width:100%;aspect-ratio:1;outline:1.5px solid rgba(36,28,23,.55);outline-offset:-1px;box-shadow:0 22px 30px -22px rgba(70,35,10,.6)}
+  .cover img{display:block;width:100%;height:100%;object-fit:cover}
+  .cover::after{content:"";position:absolute;inset:0;background:url("tex/grain.png") repeat;background-size:128px;mix-blend-mode:multiply;opacity:.45;pointer-events:none}
+  h1{font-family:var(--display);font-weight:400;text-transform:uppercase;line-height:1.3;letter-spacing:.004em;margin-top:14px;padding:.08em 0 .14em;text-wrap:balance;overflow-wrap:break-word;width:100%}
+  h1.t-l{font-size:clamp(2.7rem,14vw,3.9rem)}h1.t-m{font-size:clamp(2.2rem,10.5vw,3rem)}h1.t-s{font-size:clamp(1.8rem,8.2vw,2.4rem)}
+  .artist{font-family:var(--display);text-transform:uppercase;color:var(--accent);font-size:1.6rem;line-height:1.1;letter-spacing:.03em;margin-top:-.1em;padding:.18em 0 .2em}
+  .player{width:100%;margin-top:22px;display:flex;flex-direction:column;align-items:center}
+  .play{position:relative;width:92px;height:92px;border:0;padding:0;background:none;cursor:pointer;color:#fff8ec;border-radius:50%;-webkit-tap-highlight-color:transparent}
+  .play::before{content:"";position:absolute;inset:0;border-radius:50%;background:var(--ink);opacity:.16;transform:translate(3px,4px)}
+  .disc{position:absolute;inset:0;border-radius:50%;background:var(--accent);display:grid;place-items:center;transition:transform .12s ease}
+  .play:hover .disc{transform:scale(1.04)}.play:active .disc{transform:scale(.95)}
+  .play:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
+  .play svg{position:relative;width:34px;height:34px}
+  .play .i-pause,.playing .play .i-play{display:none}.playing .play .i-pause{display:block}
+  .stamp .disc{animation:stamp .38s cubic-bezier(.2,.9,.3,1.3)}
+  @keyframes stamp{0%{transform:scale(.86)}100%{transform:scale(1)}}
+  .loading .play::after{content:"";position:absolute;inset:-7px;border-radius:50%;border:2px dashed var(--accent);animation:spin 2.4s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .track{width:100%;margin-top:22px}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:24px;background:transparent;cursor:pointer;--p:0%;display:block}
+  input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(to right,var(--accent) var(--p),var(--accent-soft) var(--p))}
+  input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:linear-gradient(to right,var(--accent) var(--p),var(--accent-soft) var(--p))}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--accent);margin-top:-7px;border:3px solid var(--paper)}
+  input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--accent);border:3px solid var(--paper)}
+  input[type=range]:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
+  .times{font-size:.95rem;font-variant-numeric:tabular-nums;color:var(--ink);margin-top:4px;white-space:nowrap}
+  .err{color:#8f1d10;font-size:.9rem;margin-top:10px}
+  .desc{margin-top:20px;max-width:34ch;font-size:1.06rem;line-height:1.5;text-wrap:pretty}
+  .desc:empty{display:none}
+  .credit{margin-top:8px;font-size:.92rem;color:var(--muted)}
+  /* butoanele se rearanjează singure (3 pe rând, sau 2+1) când textul e mărit din setările telefonului */
+  .actions{display:flex;flex-wrap:wrap;gap:10px;width:100%;margin-top:22px;font-size:clamp(.98rem,4.3vw,1.12rem)}
+  .actions>*{flex:1 1 0;min-width:max-content}
+  .actions button,.actions a{font-family:var(--display);font-size:1em;white-space:nowrap;letter-spacing:.025em;line-height:1;color:var(--accent);background:rgba(255,252,244,.35);
+    border:2px solid var(--accent);border-radius:4px;min-height:48px;padding:0 .75em;display:flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;text-decoration:none;transition:background .15s ease,color .15s ease}
+  .actions svg{width:1em;height:1em;flex:none}
+  @media (max-width:479px){.actions svg{display:none}}
+  @media (hover:hover){.actions button:hover,.actions a:hover{background:var(--accent-soft)}}
+  .actions [aria-expanded=true],.actions [aria-expanded=true]:hover{background:var(--accent);color:#fff8ec}
+  .actions button:focus-visible,.actions a:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+  .lyrics{width:100%;margin-top:24px}
+  /* versuri: coloană aliniată la stânga, centrată pe pagină; un vers prea lung continuă pe rândul următor,
+     retras spre dreapta, ca să nu fie confundat cu versul următor; cuvintele cu cratimă nu se rup */
+  .lyrics-body{padding:22px 0 24px;font-size:clamp(1rem,4.2vw,1.08rem);line-height:1.36;text-align:left;width:fit-content;max-width:100%;margin:0 auto}
+  .lyrics-body .l{display:block;padding-left:1.2em;text-indent:-1.2em;margin-bottom:.42em;text-wrap:pretty}
+  .lyrics-body .nw{white-space:nowrap}
+  .lyrics-body p+p{margin-top:1.25em}
+  footer{width:100%;max-width:460px;margin-top:34px;padding-top:12px;border-top:1px solid rgba(36,28,23,.45);font-size:.8rem;color:var(--muted);text-align:center}
+  .share{width:100%;margin-top:10px}
+  .share .actions>*{background:var(--accent-soft)}
+  .share input{display:block;width:100%;margin-top:10px;font:.9rem/1.3 var(--serif);padding:9px 10px;border:1px solid rgba(36,28,23,.35);border-radius:4px;background:#fffaf0;color:var(--ink);text-align:center}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <span class="rule" aria-hidden="true" style="margin-bottom:18px"></span>
+
+  <figure class="cover"><img src="cover.jpg" alt="Coperta piesei Neverending Waltz" width="1000" height="1000"></figure>
+  <h1 class="worn t-m">Neverending Waltz</h1>
+  <p class="artist worn">Ciprian973</p>
+
+  <div class="player">
+    <button class="play" id="play" type="button" aria-label="Ascultă">
+      <span class="disc worn">
+        <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8.2 4.9v14.2a.9.9 0 0 0 1.37.77l11.2-7.1a.9.9 0 0 0 0-1.54L9.57 4.13A.9.9 0 0 0 8.2 4.9Z"/></svg>
+        <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="5.6" y="4.6" width="4.6" height="14.8" rx="1" fill="currentColor"/><rect x="13.8" y="4.6" width="4.6" height="14.8" rx="1" fill="currentColor"/></svg>
+      </span>
+    </button>
+    <div class="track">
+      <input id="seek" type="range" min="0" max="1000" step="1" value="0" aria-label="Poziția în piesă">
+      <p class="times"><span id="cur">0:00</span> / <span id="dur">8:00</span></p>
+    </div>
+    <p class="err" id="err" role="alert" hidden>Fișierul audio nu a putut fi încărcat. Reîncearcă peste câteva momente.</p>
+  </div>
+  <p class="desc"></p>
+  <p class="credit">Instrumental</p>
+
+  <div class="actions two">
+    <button type="button" id="lyricsBtn" aria-expanded="false" aria-controls="lyrics" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M5 6h14M5 11h14M5 16h9"/></svg>Versuri</button>
+    <button type="button" id="shareBtn" aria-expanded="false" aria-controls="share"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="5.5" r="2.6"/><circle cx="18" cy="18.5" r="2.6"/><path d="m8.4 10.8 7.2-4M8.4 13.2l7.2 4"/></g></svg>Distribuie</button>
+    <a href="audio.mp3" download="ciprian973-neverending-waltz.mp3"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg>Descarcă</a>
+  </div>
+  <div class="share" id="share" hidden>
+    <div class="actions" style="margin-top:0">
+      <a id="shWa" href="#" target="_blank" rel="noopener">WhatsApp</a>
+      <button type="button" id="shCopy">Copiază linkul</button>
+      <button type="button" id="shMore" hidden>Alte aplicații</button>
+    </div>
+    <input id="shUrl" type="text" readonly aria-label="Linkul piesei" hidden>
+  </div>
+  <section class="lyrics" id="lyrics" hidden aria-label="Versuri">
+    <span class="rule" aria-hidden="true"></span>
+    <div class="lyrics-body"></div>
+    <span class="rule" aria-hidden="true"></span>
+  </section>
+</main>
+<footer>© 2026 Ciprian973 · fără cont, fără reclame, fără cookies</footer>
+<audio id="audio" src="audio.mp3" preload="metadata"></audio>
+<script>
+(function(){
+  var a=document.getElementById('audio'),b=document.body,play=document.getElementById('play'),
+      seek=document.getElementById('seek'),cur=document.getElementById('cur'),dur=document.getElementById('dur'),dragging=false;
+  function fmt(s){if(!isFinite(s)||s<0)return'–:––';s=Math.floor(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+  function fill(){seek.style.setProperty('--p',(seek.value/10)+'%');seek.setAttribute('aria-valuetext',fmt(a.duration?seek.value/1000*a.duration:0)+' din '+fmt(a.duration))}
+  function pos(){try{if('mediaSession' in navigator&&navigator.mediaSession.setPositionState&&isFinite(a.duration))navigator.mediaSession.setPositionState({duration:a.duration,position:Math.min(a.currentTime,a.duration),playbackRate:a.playbackRate||1})}catch(e){}}
+  function toggle(){if(a.paused){var p=a.play();if(p&&p.catch)p.catch(function(){})}else a.pause()}
+  play.addEventListener('click',function(){play.classList.remove('stamp');void play.offsetWidth;play.classList.add('stamp');toggle()});
+  a.addEventListener('play',function(){b.classList.add('playing');play.setAttribute('aria-label','Pauză')});
+  a.addEventListener('pause',function(){b.classList.remove('playing');b.classList.remove('loading');play.setAttribute('aria-label','Ascultă')});
+  a.addEventListener('waiting',function(){b.classList.add('loading')});
+  a.addEventListener('playing',function(){b.classList.remove('loading')});
+  a.addEventListener('loadedmetadata',function(){dur.textContent=fmt(a.duration);fill();pos()});
+  a.addEventListener('seeked',pos);a.addEventListener('play',pos);
+  a.addEventListener('timeupdate',function(){if(dragging||!a.duration)return;seek.value=Math.round(a.currentTime/a.duration*1000);fill();cur.textContent=fmt(a.currentTime)});
+  a.addEventListener('ended',function(){seek.value=0;fill();cur.textContent='0:00'});
+  a.addEventListener('error',function(){document.getElementById('err').hidden=false;b.classList.remove('loading')});
+  seek.addEventListener('input',function(){dragging=true;fill();if(a.duration)cur.textContent=fmt(seek.value/1000*a.duration)});
+  seek.addEventListener('change',function(){if(a.duration)a.currentTime=seek.value/1000*a.duration;dragging=false});
+  document.addEventListener('keydown',function(e){
+    var t=e.target.tagName;if(t==='INPUT'||t==='BUTTON'||t==='A'||t==='TEXTAREA')return;
+    if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
+    if(e.code==='Space'){e.preventDefault();toggle()}
+    else if(e.code==='ArrowRight'&&a.duration)a.currentTime=Math.min(a.duration,a.currentTime+10);
+    else if(e.code==='ArrowLeft')a.currentTime=Math.max(0,a.currentTime-10);
+  });
+  if('mediaSession' in navigator){try{
+    navigator.mediaSession.metadata=new MediaMetadata({title:document.querySelector('h1').textContent,artist:document.querySelector('.artist').textContent,artwork:[{src:document.querySelector('.cover img').src,sizes:'1000x1000',type:'image/jpeg'}]});
+    navigator.mediaSession.setActionHandler('play',function(){var p=a.play();if(p&&p.catch)p.catch(function(){})});
+    navigator.mediaSession.setActionHandler('pause',function(){a.pause()});
+    navigator.mediaSession.setActionHandler('seekto',function(d){a.currentTime=d.seekTime;pos()});
+    navigator.mediaSession.setActionHandler('seekbackward',function(d){a.currentTime=Math.max(0,a.currentTime-((d&&d.seekOffset)||10));pos()});
+    navigator.mediaSession.setActionHandler('seekforward',function(d){if(a.duration)a.currentTime=Math.min(a.duration,a.currentTime+((d&&d.seekOffset)||10));pos()});
+  }catch(e){}}
+  var lb=document.getElementById('lyricsBtn'),ly=document.getElementById('lyrics');
+  lb.addEventListener('click',function(){var open=ly.hidden;ly.hidden=!open;lb.setAttribute('aria-expanded',String(open));if(open)ly.scrollIntoView({behavior:'smooth',block:'start'})});
+  // Distribuie: același comportament peste tot. Butonul deschide/închide un rând cu WhatsApp și
+  // „Copiază linkul”; „Alte aplicații” (meniul telefonului) apare doar pe telefoane, și nu în
+  // browserele din Facebook/Instagram, unde meniul declarat nu se deschide niciodată.
+  var sb=document.getElementById('shareBtn'),sp=document.getElementById('share'),
+      og=document.querySelector('meta[property="og:url"]'),
+      url=(og&&og.content)||location.href.split('#')[0].split('?')[0],title=document.title,
+      su=document.getElementById('shUrl'),cp=document.getElementById('shCopy'),more=document.getElementById('shMore'),
+      inApp=/FBAN|FBAV|FB_IAB|FBIOS|Instagram/i.test(navigator.userAgent),
+      touch=window.matchMedia&&matchMedia('(pointer:coarse)').matches;
+  document.getElementById('shWa').href='https://api.whatsapp.com/send?text='+encodeURIComponent(title+'\n'+url);
+  su.value=url;
+  sb.addEventListener('click',function(){var open=sp.hidden;sp.hidden=!open;sb.setAttribute('aria-expanded',String(open))});
+  function showUrl(){su.hidden=false;su.focus();su.select();try{su.setSelectionRange(0,9999)}catch(e){}}
+  if(navigator.share&&!inApp&&touch){more.hidden=false;
+    more.addEventListener('click',function(){try{navigator.share({title:title,text:title+'\n'+url}).catch(function(e){if(!e||e.name!=='AbortError')showUrl()})}catch(e){showUrl()}})}
+  cp.addEventListener('click',function(){
+    function ok(){var o='Copiază linkul';cp.textContent='Copiat ✓';setTimeout(function(){cp.textContent=o},1800)}
+    function manual(){showUrl();try{if(document.execCommand('copy')){ok();return}}catch(e){}cp.textContent='Ține apăsat pe link ↓'}
+    if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(url).then(ok,manual);else manual();
+  });
+  su.addEventListener('focus',function(){su.select()});
+})();
+</script>
+</body>
+</html>
