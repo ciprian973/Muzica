@@ -26,5 +26,16 @@
   "duration": 479.9,
   "accent": "#b43e13",
   "added": "2026-12-04T13:46"
+ },
+ {
+  "slug": "the-laughing-boy",
+  "title": "The Laughing Boy",
+  "artist": "Ciprian973",
+  "lyricist": "Brendan Behan",
+  "instrumental": false,
+  "hasLyrics": false,
+  "duration": 252.4,
+  "accent": "#3168aa",
+  "added": "2026-12-04T18:17"
  }
 ]
