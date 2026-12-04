@@ -2,6 +2,7 @@
 <html lang="ro">
 <head>
 <meta charset="utf-8">
+<script>(function(){var b=document.createElement("base");b.href=location.href.split(/[?#]/)[0].replace(/[^\/]*$/,"");document.head.appendChild(b)})()</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <title>Ciprian973 — piese</title>
@@ -151,6 +152,16 @@ footer{max-width:460px;margin:34px auto 0;padding-top:12px;border-top:1px solid 
   .wrap{max-width:1000px;display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:56px;align-items:start}
   header{grid-column:1/-1}.list{margin-top:22px;position:sticky;top:24px}footer{max-width:1000px}
 }
+/* vederea „piesă”: aceeași pagină, fără reîncărcare, ca muzica să nu se oprească */
+.back{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;min-height:44px;margin:-6px 0 6px -2px;font-family:var(--display);text-transform:uppercase;font-size:.95rem;letter-spacing:.04em;color:var(--accent);text-decoration:none}
+.back svg{width:18px;height:18px}.back:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.desc{margin-top:10px;font-size:1.02rem;line-height:1.5;max-width:34ch;margin-left:auto;margin-right:auto}
+.resume{margin-top:10px;font-size:.92rem;color:var(--accent)}
+body.detail .list,body.detail #pageLink,body.detail .sub{display:none}
+body.detail .head{display:block;text-align:center}
+body.detail .head h1{font-size:clamp(2.1rem,10vw,2.9rem);margin-top:14px;padding:.08em 0 .14em}
+body.detail .head .credit{margin-top:-2px;font-size:.95rem}
+@media (min-width:960px){body.detail .wrap{grid-template-columns:minmax(0,460px);justify-content:center}}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -164,9 +175,10 @@ footer{max-width:460px;margin:34px auto 0;padding-top:12px;border-top:1px solid 
   </header>
 
   <main class="now" id="now" aria-live="polite">
+    <a class="back" id="backList" href="./" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M15 5l-7 7 7 7"/></svg>Toate piesele</a>
     <div class="head">
       <figure class="cover"><img id="cover" alt="" width="1000" height="1000"></figure>
-      <div class="meta"><h1 class="worn" id="title">—</h1><p class="credit" id="credit"></p></div>
+      <div class="meta"><h1 class="worn" id="title">—</h1><p class="credit" id="credit"></p><p class="desc" id="desc" hidden></p></div>
     </div>
     <div class="player">
       <button class="ctl skip" id="prev" type="button" aria-label="Piesa anterioară"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 5h2.4v14H6zM20 5.9v12.2a.9.9 0 0 1-1.4.75L10 13.2a1.4 1.4 0 0 1 0-2.4l8.6-5.65A.9.9 0 0 1 20 5.9Z"/></svg></button>
@@ -208,11 +220,13 @@ footer{max-width:460px;margin:34px auto 0;padding-top:12px;border-top:1px solid 
       </label>
       <p class="eq-note" id="eqNote" hidden>Browserul acesta nu permite egalizarea sunetului.</p>
     </div>
+    <p class="resume" id="resumeHint" hidden></p>
     <p class="err" id="err" role="alert" hidden>Piesa nu a putut fi încărcată. Reîncearcă peste câteva momente.</p>
     <div class="actions">
       <button type="button" id="lyricsBtn" aria-expanded="false" aria-controls="lyrics">Versuri</button>
       <button type="button" id="shareBtn" aria-expanded="false" aria-controls="share">Distribuie</button>
       <a id="pageLink" href="#">Pagina piesei</a>
+      <a id="dlLink" href="#" download hidden>Descarcă</a>
     </div>
     <div class="share" id="share" hidden>
       <div class="actions" style="margin-top:0">
@@ -245,7 +259,8 @@ footer{max-width:460px;margin:34px auto 0;padding-top:12px;border-top:1px solid 
   function fmt(s){if(!isFinite(s)||s<0)return'–:––';s=Math.floor(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
   function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   function fill(){seek.style.setProperty('--p',(seek.value/10)+'%');seek.setAttribute('aria-valuetext',fmt(a.duration?seek.value/1000*a.duration:0)+' din '+fmt(a.duration))}
-  function songUrl(s){return new URL(s.slug+'/',location.href.split('#')[0].split('?')[0]).href}
+  var BASE=new URL('./',document.baseURI).href,detail=false,pages={};
+  function songUrl(s){return BASE+s.slug+'/'}
   function soft(hex){var r=parseInt(hex.substr(1,2),16),g=parseInt(hex.substr(3,2),16),bl=parseInt(hex.substr(5,2),16);return'rgba('+r+','+g+','+bl+',.2)'}
   function pos(){try{if('mediaSession' in navigator&&navigator.mediaSession.setPositionState&&isFinite(a.duration))navigator.mediaSession.setPositionState({duration:a.duration,position:Math.min(a.currentTime,a.duration),playbackRate:a.playbackRate||1})}catch(e){}}
 
@@ -276,9 +291,10 @@ footer{max-width:460px;margin:34px auto 0;padding-top:12px;border-top:1px solid 
     $('lyrics').hidden=true;$('lyricsBtn').setAttribute('aria-expanded','false');lyricsFor=null;
     $('share').hidden=true;$('shareBtn').setAttribute('aria-expanded','false');$('shUrl').hidden=true;
     var url=songUrl(s);$('shUrl').value=url;$('shWa').href='https://api.whatsapp.com/send?text='+encodeURIComponent(s.title+' — '+(s.artist||'')+'\n'+url);
-    try{history.replaceState(null,'','#'+s.slug)}catch(e){}
+    try{if(detail)history.replaceState({v:'d',slug:s.slug},'',BASE+s.slug+'/');else history.replaceState(null,'',BASE+'#'+s.slug)}catch(e){}
+    $('dlLink').href=s.slug+'/audio.mp3';$('desc').hidden=true;$('desc').textContent='';$('resumeHint').hidden=true;if(detail)fillDetail(s);
     document.title=s.title+' — Ciprian973';
-    if('mediaSession' in navigator){try{navigator.mediaSession.metadata=new MediaMetadata({title:s.title,artist:s.artist||'Ciprian973',album:'Ciprian973',artwork:[{src:new URL(s.slug+'/cover.jpg',location.href).href,sizes:'1000x1000',type:'image/jpeg'}]})}catch(e){}}
+    if('mediaSession' in navigator){try{navigator.mediaSession.metadata=new MediaMetadata({title:s.title,artist:s.artist||'Ciprian973',album:'Ciprian973',artwork:[{src:BASE+s.slug+'/cover.jpg',sizes:'1000x1000',type:'image/jpeg'}]})}catch(e){}}
     if(autoplay){var p=a.play();if(p&&p.catch)p.catch(function(){})}
   }
   // ---------- egalizator: 10 benzi, ±12 dB. Sunetul trece prin Web Audio doar după ce egalizatorul
@@ -350,7 +366,7 @@ footer{max-width:460px;margin:34px auto 0;padding-top:12px;border-top:1px solid 
   play.addEventListener('click',function(){a.preload='auto';play.classList.remove('stamp');void play.offsetWidth;play.classList.add('stamp');toggle()});
   $('prev').addEventListener('click',function(){if(a.currentTime>4){a.currentTime=0}else load(idx-1,!a.paused)});
   $('next').addEventListener('click',function(){load(idx+1,true)});
-  a.addEventListener('play',function(){b.classList.add('playing');play.setAttribute('aria-label','Pauză');pos()});
+  a.addEventListener('play',function(){$('resumeHint').hidden=true;b.classList.add('playing');play.setAttribute('aria-label','Pauză');pos()});
   a.addEventListener('pause',function(){b.classList.remove('playing');b.classList.remove('loading');play.setAttribute('aria-label','Ascultă')});
   a.addEventListener('waiting',function(){b.classList.add('loading')});
   a.addEventListener('playing',function(){b.classList.remove('loading')});
@@ -376,16 +392,28 @@ footer{max-width:460px;margin:34px auto 0;padding-top:12px;border-top:1px solid 
     navigator.mediaSession.setActionHandler('seekto',function(d){a.currentTime=d.seekTime;pos()});
   }catch(e){}}
 
+  function page(s){if(!pages[s.slug])pages[s.slug]=fetch(s.slug+'/').then(function(r){return r.text()}).then(function(h){var d=new DOMParser().parseFromString(h,'text/html'),ly=d.querySelector('.lyrics-body'),ds=d.querySelector('.desc');
+      return{lyrics:ly&&ly.textContent.trim()?ly.innerHTML:'',desc:ds?ds.textContent.trim():''}});return pages[s.slug]}
+  function fillDetail(s){page(s).then(function(pg){if(songs[idx]!==s||!detail)return;$('desc').textContent=pg.desc;$('desc').hidden=!pg.desc})}
+  function openDetail(push){var s=songs[idx];if(!s)return;detail=true;b.classList.add('detail');$('backList').hidden=false;$('dlLink').hidden=false;
+    try{(push?history.pushState:history.replaceState).call(history,{v:'d',slug:s.slug},'',BASE+s.slug+'/')}catch(e){}
+    fillDetail(s);window.scrollTo(0,0)}
+  function closeDetail(){detail=false;b.classList.remove('detail');$('backList').hidden=true;$('dlLink').hidden=true;$('desc').hidden=true;
+    var s=songs[idx];try{history.replaceState(null,'',BASE+(s?'#'+s.slug:''))}catch(e){}}
+  $('pageLink').addEventListener('click',function(e){e.preventDefault();openDetail(true)});
+  $('backList').addEventListener('click',function(e){e.preventDefault();if(history.state&&history.state.v==='d'&&history.length>1){history.back()}else closeDetail()});
+  window.addEventListener('popstate',function(e){var st=e.state;
+    if(st&&st.v==='d'){for(var i=0;i<songs.length;i++)if(songs[i].slug===st.slug&&i!==idx)load(i,!a.paused);openDetail(false)}
+    else if(detail){closeDetail()}});
   // versuri: luate din pagina piesei, ca să nu existe două copii de întreținut
   $('lyricsBtn').addEventListener('click',function(){
     var L=$('lyrics'),open=L.hidden,s=songs[idx];
     L.hidden=!open;this.setAttribute('aria-expanded',String(open));
     if(open&&lyricsFor!==s.slug){
       $('lyricsBody').innerHTML='<p class="empty">Se încarcă versurile…</p>';
-      fetch(s.slug+'/').then(function(r){return r.text()}).then(function(html){
-        var doc=new DOMParser().parseFromString(html,'text/html'),body=doc.querySelector('.lyrics-body');
+      page(s).then(function(pg){
         if(songs[idx]!==s)return;lyricsFor=s.slug;
-        $('lyricsBody').innerHTML=body&&body.textContent.trim()?body.innerHTML:'<p class="empty">Piesa nu are versuri publicate.</p>';
+        $('lyricsBody').innerHTML=pg.lyrics||'<p class="empty">Piesa nu are versuri publicate.</p>';
       }).catch(function(){$('lyricsBody').innerHTML='<p class="empty">Versurile nu au putut fi încărcate.</p>'});
     }
     if(open)L.scrollIntoView({behavior:'smooth',block:'start'});
@@ -408,6 +436,15 @@ footer{max-width:460px;margin:34px auto 0;padding-top:12px;border-top:1px solid 
   fetch('songs.json',{cache:'no-cache'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(list){
     songs=(list||[]).slice().sort(function(x,y){return String(y.added||'').localeCompare(String(x.added||''))});
     renderList();var i=fromHash();load(i>=0?i:0,false);
+    var ho=null;try{ho=JSON.parse(sessionStorage.getItem('muzica.handoff')||'null');sessionStorage.removeItem('muzica.handoff')}catch(e){}
+    if(ho&&Date.now()-ho.at<180000){for(var j=0;j<songs.length;j++)if(songs[j].slug===ho.slug){
+      if(j!==idx)load(j,false);
+      var t=(ho.t||0)+(ho.playing?(Date.now()-ho.at)/1000:0);
+      a.preload='auto';
+      var go=function(){a.removeEventListener('loadedmetadata',go);if(isFinite(a.duration))a.currentTime=Math.min(t,Math.max(0,a.duration-1));fill();cur.textContent=fmt(a.currentTime);
+        if(ho.playing){var p=a.play();if(p&&p.catch)p.catch(function(){var r=$('resumeHint');r.textContent='Apasă ▶ ca să continui de la '+fmt(t);r.hidden=false})}};
+      if(a.readyState>=1)go();else a.addEventListener('loadedmetadata',go);
+      break}}
   }).catch(function(){$('songs').innerHTML='<li class="empty">Lista de piese nu a putut fi încărcată.</li>'});
 })();
 </script>
