@@ -213,7 +213,7 @@ body.detail .head .credit{margin-top:-2px;font-size:.95rem}
       <div class="eq-freqs" aria-hidden="true"><span>31</span><span>62</span><span>125</span><span>250</span><span>500</span><span>1k</span><span>2k</span><span>4k</span><span>8k</span><span>16k</span></div>
       <label class="eq-preset"><span>Presetări</span>
         <select id="eqPreset">
-          <option value="normal">Normal</option><option value="rock">Rock</option><option value="folk">Folk</option>
+          <option value="normal">Normal</option><option value="rock">Rock</option><option value="folk">Folk</option><option value="blues">Blues</option><option value="jazz">Jazz</option><option value="gospel">Gospel</option>
           <option value="voce">Voce</option><option value="bas">Bas</option><option value="difuzor">Difuzor telefon</option>
           <option value="custom" hidden>Personalizat</option>
         </select>
@@ -303,8 +303,9 @@ body.detail .head .credit{margin-top:-2px;font-size:.95rem}
   // e pornit cu o curbă diferită de zero (pe iPhone, Web Audio se poate opri la blocarea ecranului).
   var FREQ=[31,62,125,250,500,1000,2000,4000,8000,16000],MAXDB=12;
   var PRESETS={normal:[0,0,0,0,0,0,0,0,0,0],rock:[5,4,3,1.5,-.5,-1.5,-.5,1.5,3,4],folk:[1,1.5,2,2,1,.5,1.5,2.5,2,1],
-    voce:[-3,-2.5,-1.5,0,1.5,3,3.5,2.5,1,0],bas:[6,5.5,4.5,2.5,.5,0,0,0,.5,1],difuzor:[-6,-5,-2,1,2,2.5,2,1.5,.5,0]};
-  var NAMES={normal:'Normal',rock:'Rock',folk:'Folk',voce:'Voce',bas:'Bas',difuzor:'Difuzor',custom:'Personalizat'};
+    voce:[-3,-2.5,-1.5,0,1.5,3,3.5,2.5,1,0],
+    blues:[3,3,2.5,1.5,1,1.5,2.5,1.5,.5,-.5],jazz:[2.5,2,1,1.5,-.5,-1,0,1,2,2.5],gospel:[2,2.5,1.5,0,-.5,1.5,3,3,2,1.5],bas:[6,5.5,4.5,2.5,.5,0,0,0,.5,1],difuzor:[-6,-5,-2,1,2,2.5,2,1.5,.5,0]};
+  var NAMES={normal:'Normal',rock:'Rock',folk:'Folk',blues:'Blues',jazz:'Jazz',gospel:'Gospel',voce:'Voce',bas:'Bas',difuzor:'Difuzor',custom:'Personalizat'};
   var eq={on:false,preset:'normal',gains:PRESETS.normal.slice()};
   try{var st=JSON.parse(localStorage.getItem('muzica.eq2')||'null');if(st&&st.gains&&st.gains.length===10)eq=st}catch(e){}
   function saveEq(){try{localStorage.setItem('muzica.eq2',JSON.stringify(eq))}catch(e){}}
