@@ -49,5 +49,27 @@
   "duration": 393.2,
   "accent": "#1a6870",
   "added": "2026-12-15T08:52"
+ },
+ {
+  "slug": "before-the-thaw",
+  "title": "Before the Thaw",
+  "artist": "Ciprian973",
+  "lyricist": "",
+  "credit": "Versuri: Claude (MuseDNA)\n🎸 Compoziție și interpretare: Suno\n🎚️ Concepție artistică și producție: Ciprian973",
+  "instrumental": false,
+  "duration": 369.6,
+  "accent": "#2e5180",
+  "added": "2026-12-16T00:16"
+ },
+ {
+  "slug": "before-the-thaw-2",
+  "title": "Before the Thaw (varianta 2)",
+  "artist": "Ciprian973",
+  "lyricist": "",
+  "credit": "Versuri: Claude (MuseDNA)\n🎸 Compoziție și interpretare: Suno\n🎚️ Concepție artistică și producție: Ciprian973",
+  "instrumental": false,
+  "duration": 362.8,
+  "accent": "#a4501c",
+  "added": "2026-12-16T00:15"
  }
 ]
