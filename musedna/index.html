@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MuseDNA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#131313);--ink:light-dark(#141414,#f1efec);--mute:light-dark(#5c5c5c,#a9a6a1);--line:light-dark(#e2e0dc,#2d2c2a);--card:light-dark(#f4f4f2,#1c1b1a);--acc:light-dark(#d4361c,#ff6b4a);--sup:light-dark(#1d3f6e,#93b6ea);--on:light-dark(#fff,#131313)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Syne,Inter,sans-serif;line-height:1.05;margin:0}
+.w{max-width:1240px;margin:0 auto;padding:0 18px}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--card);padding:0 16px}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.go{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600;padding:0 22px}
+button:disabled{opacity:.5;cursor:wait}
+input,select,textarea{font-size:16px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;width:100%}
+select,input{min-height:44px}
+label{display:block;font-size:14px;font-weight:600;margin:0 0 6px}
+.hint{font-size:13px;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{border-bottom:1px solid var(--line);background:repeating-linear-gradient(to bottom,transparent 0 13px,var(--line) 13px 14px) 0 22px/100% 70px no-repeat}
+header .w{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;padding-top:26px;padding-bottom:14px}
+header h1{font-size:clamp(34px,6vw,50px);font-weight:800;background:var(--bg);padding-right:12px}
+header p{margin:6px 0 0;color:var(--mute);background:var(--bg);display:inline-block;padding-right:8px}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav button{background:transparent;border-color:transparent;font-weight:600}
+nav button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+#save{font-size:13px;color:var(--mute)}
+</style>
+<header><div class="w">
+  <div><h1>MuseDNA</h1><p>Versuri și prompturi Suno pornind de la gustul tău muzical</p><p class="hint" style="display:block;margin-top:4px"><a href="../" style="color:inherit">← Muzica lui Ciprian973</a></p></div>
+  <div><nav role="tablist">
+    <button role="tab" data-t="t1" aria-selected="true">1 · Gustul</button>
+    <button role="tab" data-t="t2" aria-selected="false">2 · Cântecul</button>
+    <button role="tab" data-t="t4" aria-selected="false">Din poezie</button>
+    <button role="tab" data-t="t3" aria-selected="false">3 · Feedback</button>
+  </nav><div id="save">Profil nesalvat încă</div></div>
+</div></header>
+
+<style>
+#keybox{margin-top:14px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+#keybox summary{cursor:pointer;padding:12px 16px;font-weight:600;min-height:44px;display:flex;align-items:center;gap:10px}
+#keybox summary .st{font-weight:500;font-size:13px;color:var(--mute)}
+#keybox .in{padding:0 16px 16px}
+#keybox .row{margin-bottom:10px}
+#keybox .chk{display:flex;gap:8px;align-items:center;font-weight:500}
+#keybox .chk input{width:auto;min-height:auto}
+</style>
+<div class="w"><details id="keybox">
+  <summary>Cheia API Anthropic <span class="st" id="keyst">nesetată</span></summary>
+  <div class="in">
+    <p class="hint">MuseDNA folosește Claude prin cheia ta API Anthropic. Cheia nu pleacă nicăieri altundeva decât la api.anthropic.com, direct din browserul tău. Fiecare generare se plătește din contul tău Anthropic. O cheie se creează la <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a>.</p>
+    <div class="row">
+      <div><label for="apikey">Cheia API</label><input id="apikey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-..."></div>
+      <div><label for="model">Modelul</label><select id="model">
+        <option value="claude-sonnet-5-5">Claude Sonnet 5.5 · rapid, mai ieftin</option>
+        <option value="claude-opus-5-5">Claude Opus 5.5 · cel mai bun, mai scump</option>
+      </select></div>
+    </div>
+    <label class="chk"><input type="checkbox" id="keyrem"> Ține minte cheia pe acest dispozitiv</label>
+    <div class="bar"><button class="go" id="keysave">Folosește cheia</button><button id="keyclear">Șterge cheia</button></div>
+    <p class="hint">Profilurile se salvează doar în acest browser. Pe alt dispozitiv sau alt browser vei porni de la zero.</p>
+  </div>
+</details></div>
+
+<style>
+main{padding:22px 0 60px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin-bottom:14px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}
+.status{font-size:14px;color:var(--sup);font-weight:500}
+.err{color:var(--acc);font-weight:600}
+.empty{padding:28px;border:1px dashed var(--line);border-radius:12px;color:var(--mute);text-align:center}
+.sig{font-family:Syne,Inter,sans-serif;font-size:clamp(22px,3.4vw,32px);line-height:1.15;margin:20px 0 10px;border-left:6px solid var(--acc);padding-left:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:12px}
+.dim{background:var(--card);border-radius:12px;padding:14px}
+.dim h3{font-size:17px;display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:8px}
+.dim textarea{background:transparent;border:0;padding:0;resize:vertical;min-height:110px;font-size:15px}
+.b{font:600 12px Inter,sans-serif;border-radius:20px;padding:3px 9px;white-space:nowrap;flex:none}
+.b.documentat{background:var(--sup);color:var(--on)}.b.estimat{border:1px solid var(--sup);color:var(--sup)}.b.incert{border:1px dashed var(--mute);color:var(--mute)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px;margin-top:18px}
+.two h3{font-size:18px;margin-bottom:6px}
+.songs{list-style:none;padding:0;margin:8px 0 0}.songs li{padding:6px 0;border-top:1px solid var(--line);font-size:15px}
+</style>
+<main class="w">
+<section id="t1" role="tabpanel">
+  <div class="row">
+    <div><label for="pname">Numele profilului</label><input id="pname"></div>
+    <div><label for="plist">Profiluri salvate</label><select id="plist"><option value="">—</option></select></div>
+  </div>
+  <div class="bar" style="margin-top:0"><button id="pnew">Profil nou</button><button id="pdel">Șterge profilul</button></div>
+  <div class="row">
+    <div><label for="refs">Cântece de referință — câte unul pe rând, „Artist – Titlu”</label><textarea id="refs" rows="5"></textarea><div class="hint">Între 2 și 20 de cântece. Claude le analizează din ce știe despre ele; nu le ascultă.</div></div>
+    <div><label for="desc">Ce îți place la ele, cu vorbele tale (opțional)</label><textarea id="desc" rows="5" placeholder="de exemplu: vocea care urcă în refren, imaginile de natură, tempo-ul legănat"></textarea></div>
+  </div>
+  <div class="bar"><button class="go" id="analyze">Analizează gustul</button><span class="status" id="s1"></span></div>
+  <div id="prof"></div>
+</section>
+
+<style>
+.slider{display:flex;gap:10px;align-items:center}.slider input{padding:0;min-height:44px;accent-color:var(--acc)}
+.out{margin-top:22px}
+.out h2{font-size:clamp(28px,4.4vw,44px);margin:0 0 8px}
+.concept{color:var(--mute);max-width:70ch;margin:0 0 18px}
+.box{background:var(--card);border-radius:12px;padding:16px;margin-bottom:16px}
+.boxh{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.boxh h3{font-size:18px}
+.cnt{font-size:13px;color:var(--mute)}.cnt.over{color:var(--acc);font-weight:600}
+.style{font-size:15px;white-space:pre-wrap}
+.ly{display:grid;grid-template-columns:2.6em 1fr;column-gap:10px;font-size:16px}
+.ly .n{text-align:right;color:var(--mute);font-size:13px;padding-top:3px;font-variant-numeric:tabular-nums}
+.ly .n.off{color:var(--acc);font-weight:700}
+.ly .tag{grid-column:1/-1;font-weight:600;color:var(--sup);margin-top:12px}
+.ly .gap{grid-column:1/-1;height:6px}
+details{margin-top:10px}summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.ch{border-top:1px solid var(--line);padding:8px 0;font-size:15px}.ch s{color:var(--mute)}.ch em{display:block;font-size:13px;color:var(--mute)}
+.hist{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.hist button{font-size:14px}
+</style>
+<section id="t2" role="tabpanel" hidden>
+  <div id="need2"></div>
+  <div class="row">
+    <div style="grid-column:1/-1"><label for="theme">Tema cântecului</label><textarea id="theme" rows="2" placeholder="Lasă gol și Claude alege o temă potrivită profilului"></textarea></div>
+  </div>
+  <div class="row">
+    <div><label for="lang">Limba versurilor</label><select id="lang"></select></div>
+    <div><label for="voc">Voce</label><select id="voc"></select></div>
+    <div><label for="mood">Caracter emoțional</label><select id="mood"></select></div>
+    <div><label for="dur">Durată orientativă</label><select id="dur"></select></div>
+  </div>
+  <div class="row"><div><label for="fid">Fidelitate față de profil: <span id="fidv"></span></label>
+    <div class="slider"><span class="hint">Explorare</span><input type="range" id="fid" min="0" max="100" step="5" value="65"><span class="hint">Familiar</span></div></div></div>
+  <div class="bar"><button class="go" id="compose">Scrie cântecul</button><span class="status" id="s2"></span></div>
+  <div id="song"></div>
+  <div id="histw"></div>
+</section>
+
+<style>
+.chk{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:600;margin-top:22px}.chk input{width:22px;height:22px;min-height:0;flex:none}
+.an p{margin:0 0 8px}.an b{font-weight:600}
+.secs{display:grid;gap:10px}
+.sec{border-left:4px solid var(--sup);padding:6px 0 6px 12px}
+.sec h4{margin:0;font:600 16px Inter,sans-serif;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline}
+.sec h4 span{font-weight:400;font-size:13px;color:var(--mute)}
+.sec .ln{white-space:pre-line;font-size:15px;margin-top:4px}
+.sec.chorus{border-color:var(--acc)}
+.ok{color:var(--sup);font-weight:600}.warn{color:var(--acc);font-weight:600}
+</style>
+<section id="t4" role="tabpanel" hidden>
+  <p class="hint" style="margin-top:0">Lipește o poezie sau versuri existente. Aplicația le analizează și propune structura unui cântec: ce devine refren, ce se repetă, ce se taie, ce se mută. În modul strict, cuvintele autorului rămân neatinse.</p>
+  <div class="row">
+    <div><label for="ptitle">Titlul poeziei</label><input id="ptitle"></div>
+    <div><label for="pauthor">Autorul</label><input id="pauthor" placeholder="rămâne în credite, nu intră în promptul de stil"></div>
+  </div>
+  <div class="row"><div style="grid-column:1/-1"><label for="ptext">Textul</label><textarea id="ptext" rows="12"></textarea><div class="hint">Dacă textul nu e în domeniul public, pentru publicarea cântecului ai nevoie de acordul celor care dețin drepturile.</div></div></div>
+  <div class="row">
+    <div><label for="pmode">Cât de fidel față de text</label><select id="pmode"></select></div>
+    <div><label for="plang">Limba textului</label><select id="plang"></select></div>
+    <div><label for="pvoc">Voce</label><select id="pvoc"></select></div>
+    <div><label for="pdur">Durată orientativă</label><select id="pdur"></select></div>
+  </div>
+  <div class="row">
+    <div><label for="pgenre">Gen și atmosferă (opțional)</label><input id="pgenre" placeholder="de exemplu: rock românesc anii '80, baladă folk cu orchestră"></div>
+    <div><label class="chk"><input type="checkbox" id="pprof" checked> Folosește profilul muzical de la pasul 1, dacă există</label></div>
+  </div>
+  <div class="bar"><button class="go" id="poemgo">Analizează și propune structura</button><span class="status" id="s4"></span></div>
+  <div id="panalysis"></div>
+  <div id="psong"></div>
+</section>
+
+<style>
+.fb{list-style:none;padding:0;margin:10px 0 0}.fb li{border-top:1px solid var(--line);padding:10px 0;font-size:15px}
+.fb b{font-weight:600}
+</style>
+<section id="t3" role="tabpanel" hidden>
+  <p class="hint" style="margin-top:0">După ce asculți rezultatul în Suno, notează ce a mers și ce nu. Feedbackul se adună în profil; când ai câteva note, cere actualizarea profilului.</p>
+  <div id="fbsong" class="empty">Scrie mai întâi un cântec la pasul 2.</div>
+  <div id="fbform" hidden>
+    <div class="row">
+      <div><label for="r1">Versuri</label><select id="r1"></select></div>
+      <div><label for="r2">Potrivirea stilului muzical</label><select id="r2"></select></div>
+      <div><label for="r3">Impresie generală</label><select id="r3"></select></div>
+    </div>
+    <div class="row"><div style="grid-column:1/-1"><label for="fnote">Ce ai schimba?</label><textarea id="fnote" rows="3" placeholder="de exemplu: refrenul prea lung, aș vrea mai multă chitară acustică, vocea prea teatrală"></textarea></div></div>
+    <div class="bar"><button id="fsave">Salvează feedbackul</button></div>
+  </div>
+  <h3 style="font-size:20px;margin-top:22px">Feedback adunat</h3>
+  <ul class="fb" id="fblist"></ul>
+  <div class="bar"><button class="go" id="update">Actualizează profilul din feedback</button><span class="status" id="s3"></span></div>
+  <div id="upd"></div>
+</section>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DIMS=[['ritm','Ritm, metru și tempo'],['armonie','Armonie și culoare tonală'],['melodie','Melodie și frazare vocală'],['orchestratie','Orchestrație și producție'],['structura','Formă și dramaturgie'],['prozodie','Prozodie, rimă și repetiție'],['imagini','Teme și imagistică'],['emotie','Arc emoțional']];
+const LANGS=[['en','Engleză'],['ro','Română'],['fr','Franceză'],['de','Germană'],['it','Italiană'],['es','Spaniolă'],['pt','Portugheză'],['lb','Luxemburgheză']];
+const opts=(el,arr)=>{el.innerHTML=arr.map(a=>Array.isArray(a)?`<option value="${esc(a[0])}">${esc(a[1])}</option>`:`<option>${esc(a)}</option>`).join('')};
+opts($('#lang'),LANGS);
+opts($('#voc'),['Automat','Voce feminină','Voce masculină','Duet','Voce cu cor']);
+opts($('#mood'),['Automat','Melancolic','Luminos','Nostalgic','Intim','Exuberant','Dramatic','Contemplativ']);
+opts($('#dur'),['2–3 minute','3–4 minute','4–5 minute']);$('#dur').value='4–5 minute';
+for(const id of ['#r1','#r2','#r3'])opts($(id),[['','—'],['5','5 · excelent'],['4','4'],['3','3'],['2','2'],['1','1 · slab']]);
+const fid=$('#fid'),fidv=$('#fidv');const showFid=()=>fidv.textContent=fid.value+'%';fid.oninput=showFid;showFid();
+
+const blank=()=>({name:'Snowman × Calypso',refs:'Sia – Snowman\nJohn Denver – Calypso',desc:'',analysis:null,songs:[],feedback:[]});
+let P=blank(),pid=null,song=null,list=[];
+let sample=null,db=null,uid=null;
+
+/* tabs */
+const tabs=[...document.querySelectorAll('nav button')];
+const tab=t=>{for(const b of tabs){const on=b.dataset.t===t;b.setAttribute('aria-selected',on);$('#'+b.dataset.t).hidden=!on}};
+for(const b of tabs)b.onclick=()=>tab(b.dataset.t);
+
+/* Claude */
+const parse=t=>{const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<a)throw new Error('Claude nu a întors un rezultat structurat. Reîncearcă.');return JSON.parse(t.slice(a,b+1))};
+async function ask(prompt,st,label){
+  if(!KEY){$('#keybox').open=true;throw new Error('Introdu mai întâi cheia API Anthropic, sus pe pagină.')}
+  st.className='status';st.textContent=label+'…';
+  const r=await sample(prompt,{modelTier:'complex',onText:({text})=>{st.textContent=label+' · '+(text.startsWith('Thinking')?'gândește…':text.length+' caractere primite')}});
+  return parse(r.text);
+}
+const fail=(st,e)=>{st.className='status err';const s=e&&e.status;st.textContent=s===401?'Cheia API nu este validă. Verific-o sus pe pagină.':s===429?'Limita de utilizare a contului Anthropic a fost atinsă. Reîncearcă peste câteva minute.':s===529||s===503?'Serverele Anthropic sunt aglomerate. Reîncearcă peste un minut.':s===400&&/credit/i.test(e.message)?'Contul Anthropic nu mai are credit.':(e&&e.message)||'Ceva n-a mers. Reîncearcă.'};
+const busy=(btn,on)=>{btn.disabled=on};
+
+/* storage */
+let saving=false,again=false,timer=0;
+const saveState=t=>$('#save').textContent=t;
+async function save(){
+  if(!db||!uid)return;
+  if(!pid)pid='p'+Date.now().toString(36);
+  if(saving){again=true;return}
+  saving=true;saveState('Se salvează…');
+  try{const doc={...P,id:pid,updated:Date.now()};await db.doc(`data/users/${uid}/${pid}`).set(doc);
+    const i=list.findIndex(x=>x.id===pid);i<0?list.unshift(doc):list[i]=doc;renderList();saveState('Profil salvat')}
+  catch(e){saveState('Salvarea a eșuat')}
+  saving=false;if(again){again=false;save()}
+}
+const soon=()=>{clearTimeout(timer);timer=setTimeout(save,900)};
+function renderList(){const s=$('#plist');s.innerHTML='<option value="">—</option>'+list.map(p=>`<option value="${esc(p.id)}">${esc(p.name||'Fără nume')}</option>`).join('');s.value=pid||''}
+function load(p){P={...blank(),...p};pid=p.id||null;song=P.songs&&P.songs[0]||null;paintAll()}
+$('#plist').onchange=e=>{const p=list.find(x=>x.id===e.target.value);if(p)load(p)};
+$('#pnew').onclick=()=>{P=blank();P.name='Profil nou';P.refs='';pid=null;song=null;paintAll();saveState('Profil nou, nesalvat')};
+let delArm=false;$('#pdel').onclick=async e=>{
+  if(!pid){P=blank();pid=null;song=null;paintAll();return}
+  if(!delArm){delArm=true;e.target.textContent='Confirmi ștergerea?';setTimeout(()=>{delArm=false;e.target.textContent='Șterge profilul'},4000);return}
+  delArm=false;e.target.textContent='Șterge profilul';
+  try{await db.doc(`data/users/${uid}/${pid}`).delete();list=list.filter(x=>x.id!==pid);P=blank();pid=null;song=null;paintAll();saveState('Profil șters')}catch(err){saveState('Ștergerea a eșuat')}
+};
+
+/* step 1 */
+$('#pname').oninput=e=>{P.name=e.target.value;if(P.analysis)soon()};
+$('#refs').oninput=e=>{P.refs=e.target.value};
+$('#desc').oninput=e=>{P.desc=e.target.value};
+function paintProfile(){
+  const a=P.analysis,el=$('#prof');
+  if(!a){el.innerHTML='<div class="empty">Profilul apare aici după analiză. Fiecare observație poartă o etichetă: documentat, estimat sau incert.</div>';return}
+  el.innerHTML=`<p class="sig" id="sigt"></p>
+  <div class="grid">${a.dimensions.map((d,i)=>`<div class="dim"><h3><span>${esc(d.label)}</span><span class="b ${esc(d.confidence)}">${esc(d.confidence)}</span></h3><textarea data-i="${i}" aria-label="${esc(d.label)}">${esc(d.value)}</textarea></div>`).join('')}</div>
+  <div class="two"><div><h3>Ce au în comun</h3><p>${esc(a.common)}</p><h3>Contraste utile</h3><p>${esc(a.differences)}</p></div>
+  <div><h3>Cât de bine le cunoaște Claude</h3><ul class="songs">${(a.songs||[]).map(s=>`<li><b>${esc(s.ref)}</b> · ${esc(s.familiarity)}<br><span class="hint">${esc(s.note)}</span></li>`).join('')}</ul>
+  <h3 style="margin-top:16px">Semințe de stil (EN)</h3><textarea id="seeds" rows="3"></textarea><div class="hint">Le poți corecta; intră în fiecare prompt Suno.</div></div></div>`;
+  $('#sigt').textContent=a.signature||'';$('#seeds').value=a.styleSeeds||'';
+}
+$('#prof').addEventListener('input',e=>{const t=e.target;if(t.dataset.i){P.analysis.dimensions[+t.dataset.i].value=t.value;soon()}else if(t.id==='seeds'){P.analysis.styleSeeds=t.value;soon()}});
+
+$('#analyze').onclick=async e=>{
+  const st=$('#s1'),refs=P.refs.split('\n').map(s=>s.trim()).filter(Boolean);
+  if(refs.length<1){st.className='status err';st.textContent='Adaugă cel puțin un cântec.';return}
+  busy(e.target,true);
+  try{
+    const r=await ask(`You are a musicologist and poetry analyst. Analyse the user's reference songs to build a musical taste profile that will later steer the writing of ORIGINAL songs.
+
+Reference songs (one per line, "Artist – Title"):
+${refs.join('\n')}
+
+The user's own words about what they like (may be empty): ${P.desc.trim()||'(none)'}
+
+Rules:
+- Work only from what you actually know about these recordings. Give each dimension a confidence: "documentat" (well established about these recordings), "estimat" (your informed inference) or "incert" (you are unsure or do not know a song well). Never invent precise BPM or keys unless confident; prefer ranges and qualitative descriptions.
+- Do NOT quote any lyrics from the reference songs. Describe techniques in your own words.
+- Focus on what the songs SHARE (the core of the taste) and on meaningful contrasts.
+- Write all descriptive text in clean Romanian with minimal anglicisms, except "styleSeeds", which is English.
+
+Return ONLY a JSON object:
+{"songs":[{"ref":"Artist – Title","familiarity":"bine cunoscut|parțial|necunoscut","note":"one sentence"}],
+"signature":"one evocative sentence summarising the shared musical DNA",
+"dimensions":[{"key":"...","label":"...","value":"2-4 sentences","confidence":"documentat|estimat|incert"}],
+"common":"2-3 sentences on the strongest shared traits",
+"differences":"2-3 sentences on useful contrasts",
+"styleSeeds":"English comma-separated musical descriptors (genre, instruments, vocal, tempo feel, mood), max 300 characters, no artist names, no song titles"}
+"dimensions" must contain exactly these keys and labels, in this order: ${DIMS.map(d=>d[0]+' = '+d[1]).join('; ')}.`,st,'Analizez cântecele');
+    r.dimensions=DIMS.map(([k,l])=>{const d=(r.dimensions||[]).find(x=>x.key===k)||{};const c=['documentat','estimat','incert'].includes(d.confidence)?d.confidence:'incert';return{key:k,label:l,value:d.value||'',confidence:c}});
+    P.analysis=r;paintProfile();paintNeed();st.textContent='Gata. Poți corecta orice câmp.';save();
+  }catch(err){fail(st,err)}
+  busy(e.target,false);
+};
+
+/* syllables (approximate, rule-based) */
+const sylEn=w=>{w=w.toLowerCase().replace(/[^a-z]/g,'');if(!w)return 0;if(w.length<=3)return 1;w=w.replace(/(?:[^laeiouy]es|ed|[^laeiouy]e)$/,'').replace(/^y/,'');const m=w.match(/[aeiouy]{1,2}/g);return m?m.length:1};
+const sylRo=w=>{w=w.toLowerCase().replace(/[^a-zăâîșşțţ]/g,'');const m=w.match(/[aeiouăâîy]+/g);if(!m)return 0;let n=0;for(const g of m)n+=g.length>2?2:1;return n};
+const sylGen=w=>{const m=w.toLowerCase().match(/[aeiouyàâäéèêëîïôöûüùáíóúãõåæø]+/g);return m?m.length:0};
+const syl=(line,l)=>{const f=l==='en'?sylEn:l==='ro'?sylRo:sylGen;return line.split(/[\s—–-]+/).reduce((s,w)=>s+f(w),0)};
+function lyricsHTML(text,l){
+  const out=[];let sec=[];
+  const flush=()=>{const ns=sec.filter(x=>x.n).map(x=>x.n).sort((a,b)=>a-b),med=ns.length?ns[ns.length>>1]:0;
+    for(const x of sec)out.push(x.gap?'<div class="gap"></div>':`<div class="n${ns.length>=3&&Math.abs(x.n-med)>=3?' off':''}">${x.n}</div><div>${esc(x.t)}</div>`);sec=[]};
+  for(const raw of String(text).split('\n')){const t=raw.trim();
+    if(/^\[.*\]$/.test(t)){flush();out.push(`<div class="tag">${esc(t)}</div>`)}
+    else if(!t)sec.push({gap:1});else sec.push({t,n:syl(t,l)})}
+  flush();return out.join('');
+}
+
+/* step 2 */
+function paintNeed(){$('#need2').innerHTML=P.analysis?'':'<div class="empty" style="margin-bottom:16px">Analizează mai întâi gustul, la pasul 1. Cântecul se scrie pornind de la profil.</div>'}
+/* artist names are always removed from the style prompt; titles only when they have several words.
+   A one-word title (Habanera, Bolero, Tango…) is often also a music term, so it stays and is flagged instead. */
+const refParts=()=>P.refs.split('\n').map(s=>s.split(/\s[–—-]\s/).map(x=>x.trim())).filter(a=>a[0]);
+const wordRe=w=>new RegExp('(?<![\\p{L}\\p{N}])'+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![\\p{L}\\p{N}])','giu');
+const banned=()=>refParts().flatMap(([a,t])=>[a,t&&/\s/.test(t)?t:'']).filter(s=>s&&s.length>=3);
+const flagged=s=>refParts().map(a=>a[1]).filter(t=>t&&!/\s/.test(t)&&wordRe(t).test(s));
+const clean=s=>{let n=s;for(const b of banned())n=n.replace(wordRe(b),'');return n.replace(/(^|[\s,])[-–]+(?=\p{L})/gu,'$1').replace(/\s*,\s*(,\s*)+/g,', ').replace(/ {2,}/g,' ').replace(/^[,\s]+|[,\s]+$/g,'').trim()};
+const withOutro=t=>{t=String(t||'').replace(/^\s*(title|titlu)\s*:[^\n]*\n+/i,'').replace(/\s+$/,'');const tail=t.split('\n').slice(-4).join(' ');if(/\[(end|fade out)\]/i.test(tail))return t;return t+'\n\n[Instrumental Outro: band plays out, gradual fade out]\n[Fade Out]\n[End]'};
+const profText=()=>P.analysis.dimensions.map(d=>`- ${d.label} [${d.confidence}]: ${d.value}`).join('\n')+`\nShared core: ${P.analysis.common}\nContrasts: ${P.analysis.differences}\nStyle seeds: ${P.analysis.styleSeeds}`;
+
+$('#compose').onclick=async e=>{
+  const st=$('#s2');if(!P.analysis){tab('t1');return}
+  busy(e.target,true);
+  const l=$('#lang').value,ln=LANGS.find(x=>x[0]===l)[1],f=+fid.value;
+  const fidTxt=f>=70?'stay close to the profile':f>=40?'balance the profile with fresh choices':'use the profile only as a starting point and explore';
+  try{
+    const d=await ask(`You are a songwriter. Write an ORIGINAL song shaped by this musical taste profile.
+
+PROFILE
+${profText()}
+
+BRIEF
+Theme: ${$('#theme').value.trim()||'choose a theme that suits the profile'}
+Lyrics language: ${ln}
+Vocals: ${$('#voc').value}
+Emotional character: ${$('#mood').value}
+Target length: ${$('#dur').value}
+Fidelity: ${f}% — ${fidTxt}
+
+RULES
+- Original lyrics only; never reuse lines, hooks or distinctive phrases from the reference songs; no artist names or song titles anywhere.
+- Idiomatic, natural word stress on strong beats, singable; fresh concrete images over clichés; unforced rhymes (slant rhyme is fine); balanced line lengths within a section.
+- Suno structure tags on their own lines: [Intro], [Verse 1], [Pre-Chorus], [Chorus], [Bridge], [Outro] etc. Short performance hints inside tags are allowed, e.g. [Verse 1: soft, close-mic].
+- The song must never stop abruptly: after the last sung line, end with an instrumental outro tag that lets the band play out and fade, e.g. [Instrumental Outro: main riff returns, band plays out, gradual fade out], then [Fade Out] and [End] as the final lines.
+- Style prompt: English, at most 900 characters, comma-separated: genre, tempo feel or BPM range, time signature if relevant, instrumentation, vocal type and delivery, production, mood arc, and always a natural ending (instrumental outro, gradual fade-out). No artist names, no song titles.
+
+Return ONLY JSON: {"title":"...","lyrics":"lyrics with \\n line breaks","style":"...","concept":"1-2 sentences in Romanian: how the profile shaped this song"}`,st,'1/2 · Scriu ciorna');
+    const ed=await ask(`You are an exacting lyrics editor with native command of ${ln}. Review these lyrics, which will be sung.
+Check: syllable balance between corresponding lines, natural lexical stress on strong beats, forced or predictable rhymes, word order bent only for rhyme, clichés and filler, mixed or inconsistent metaphors, grammar and idiom. Prefer idiomatic, singable language over mechanical metre. Keep the structure tags and the concept; do not lengthen the song. Leave good lines unchanged.
+
+Title: ${d.title}
+Lyrics:
+${d.lyrics}
+
+Return ONLY JSON: {"lyrics":"revised full lyrics","changes":[{"before":"original line","after":"revised line","why":"short reason in Romanian"}],"verdict":"1-2 sentences in Romanian on the final text"}. At most 12 changes.`,st,'2/2 · Editorul revizuiește');
+    let style=clean(d.style||'');
+    if(!/fade|outro|natural ending/i.test(style))style=style.replace(/[.\s]+$/,'')+', natural ending with instrumental outro and gradual fade-out';
+    if(style.length>1000){try{const s=await ask(`Shorten this Suno style prompt to at most 900 characters. Keep the most important descriptors. English, comma-separated, no artist names or song titles.\n\n${style}\n\nReturn ONLY JSON {"style":"..."}`,st,'Scurtez promptul');style=clean(s.style||style)}catch(_){}}
+    if(style.length>1000){style=style.slice(0,1000);style=style.slice(0,Math.max(style.lastIndexOf(','),900)).trim()}
+    song={id:'s'+Date.now().toString(36),date:new Date().toLocaleDateString('ro-RO'),lang:l,title:d.title,concept:d.concept,draft:d.lyrics,lyrics:withOutro(ed.lyrics||d.lyrics),changes:ed.changes||[],verdict:ed.verdict||'',style,flags:flagged(style)};
+    P.songs=[song,...(P.songs||[])].slice(0,8);
+    st.textContent='Gata.';paintSong();paintHist();paintFb();save();
+  }catch(err){fail(st,err)}
+  busy(e.target,false);
+};
+function fillSong(el,s){
+  const n=s.style.length,ch=s.changes||[];
+  el.innerHTML=`<div class="out">
+  <div class="boxh"><h2 class="stt"></h2><button data-c="title">Copiază titlul</button></div>
+  <p class="concept scc"></p>
+  <div class="box"><div class="boxh"><h3>Prompt de stil</h3><span class="cnt${n>1000?' over':''}">${n} / 1000 caractere</span><button data-c="style">Copiază</button></div><div class="style sst"></div>${(s.flags||[]).length?`<p class="hint" style="color:var(--acc);margin:10px 0 0">Atenție: ${s.flags.map(f=>'„'+esc(f)+'”').join(', ')} e și titlul unei piese de referință. L-am lăsat în prompt, pentru că poate fi un termen muzical; șterge-l dacă aici e folosit ca titlu.</p>`:''}</div>
+  <div class="box"><div class="boxh"><h3>Versuri</h3><span class="cnt">cifrele = silabe aproximative; roșu = vers mult mai lung sau mai scurt decât restul secțiunii</span><button data-c="lyrics">Copiază</button></div>
+  <div class="ly">${lyricsHTML(s.lyrics,s.lang)}</div>
+  ${ch.length?`<details><summary>Ce a schimbat editorul (${ch.length})</summary><p class="svd"></p>${ch.map(c=>`<div class="ch"><s>${esc(c.before)}</s><br>${esc(c.after)}<em>${esc(c.why)}</em></div>`).join('')}</details>`:''}</div>
+  <div class="bar"><button data-c="all">Copiază tot</button><button data-c="tofb">Dă feedback</button></div></div>`;
+  el.querySelector('.stt').textContent=s.title;el.querySelector('.scc').textContent=s.concept||'';el.querySelector('.sst').textContent=s.style;
+  const v=el.querySelector('.svd');if(v)v.textContent=s.verdict||'';
+}
+function paintSong(){
+  if(!song){$('#song').innerHTML='';$('#psong').innerHTML='';$('#panalysis').innerHTML='';return}
+  fillSong($('#song'),song);
+  if(song.kind==='poem'){fillSong($('#psong'),song);paintAnalysis(song)}else{$('#psong').innerHTML='';$('#panalysis').innerHTML=''}
+}
+const songClick=async e=>{
+  const b=e.target.closest('button');if(!b||!song)return;
+  const k=b.dataset.c;if(!k)return;
+  if(k==='tofb'){tab('t3');return}
+  const credit=song.poem&&song.poem.author?`\n\nTEXT: ${song.poem.author}`:'';
+  const txt=k==='all'?`${song.title}${credit}\n\nSTYLE:\n${song.style}\n\nLYRICS:\n${song.lyrics}`:song[k];
+  const old=b.textContent;try{await navigator.clipboard.writeText(txt);b.textContent='Copiat ✓'}catch(_){b.textContent='Copierea a fost blocată'}
+  setTimeout(()=>b.textContent=old,1600);
+};
+$('#song').addEventListener('click',songClick);$('#psong').addEventListener('click',songClick);
+
+/* poem → song */
+opts($('#pmode'),[['strict','Strict: doar repetiții, tăieturi și reordonări, cuvintele rămân ale autorului'],['light','Retușuri minime: poate schimba cuvinte izolate, toate marcate'],['free','Adaptare liberă: poate rescrie versuri pentru a fi cântabile']]);
+opts($('#plang'),LANGS);$('#plang').value='ro';
+opts($('#pvoc'),['Automat','Voce feminină','Voce masculină','Duet','Voce cu cor']);
+opts($('#pdur'),['2–3 minute','3–4 minute','4–5 minute']);$('#pdur').value='3–4 minute';
+const MODE_RULES={
+ strict:'STRICT: every sung line must be an exact line of the poem, or an exact contiguous part of one (you may split a long line into two sung lines). You may repeat, reorder and cut lines and stanzas. You must NOT change, add or invent any words; the only allowed additions are short non-lexical vocals in parentheses, e.g. (oh), (la-la).',
+ light:'LIGHT: as STRICT, but you may change single words or short phrases where needed for singability (natural stress on strong beats, balanced syllables). Every such change must be listed in "changes" with type "modificare", quoting the original and the new wording.',
+ free:'FREE: you may rewrite lines for singability and add a short new hook if the poem lacks a natural chorus, keeping the poem\'s voice, images and meaning. List every change.'};
+const norm=t=>String(t).toLowerCase().normalize('NFC').replace(/\([^)]*\)/g,' ').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+function fidelity(structure,poem){
+  const P=' '+norm(poem)+' ',miss=[];
+  for(const s of structure)for(const l of (s.lines||[])){const n=norm(l);if(n&&!P.includes(' '+n+' '))miss.push(l)}
+  return miss;
+}
+function paintAnalysis(s){
+  const a=s.analysis||{},el=$('#panalysis');
+  const secs=(a.structure||[]).map(x=>`<div class="sec${/chorus|refren/i.test(x.section)&&!/pre/i.test(x.section)?' chorus':''}"><h4>${esc(x.section)}<span>${esc(x.source||'')}</span></h4><div class="ln">${(x.lines||[]).length?esc((x.lines||[]).join('\n')):'<i>instrumental</i>'}</div></div>`).join('');
+  const miss=a.missing||[];
+  const fid=s.poem.mode==='free'?'':miss.length?`<p class="warn">${miss.length} ${miss.length===1?'vers cântat nu se regăsește':'versuri cântate nu se regăsesc'} exact în text${s.poem.mode==='strict'?', deși modul e strict':''}: ${miss.map(m=>'„'+esc(m)+'”').join(', ')}</p>`:`<p class="ok">Toate versurile cântate se regăsesc cuvânt cu cuvânt în textul original.</p>`;
+  el.innerHTML=`<div class="out"><div class="box an"><h3 style="font-size:18px;margin-bottom:8px">Analiza poeziei</h3>
+  <p class="x1"></p><p><b>Metru:</b> <span class="x2"></span></p><p><b>Rimă:</b> <span class="x3"></span></p><p><b>Arc emoțional:</b> <span class="x4"></span></p>
+  ${(a.hooks||[]).length?`<h3 style="font-size:16px;margin:14px 0 6px">Versuri bune de refren</h3>${a.hooks.map(h=>`<div class="ch">„${esc(h.text)}”<em>${esc(h.why)}</em></div>`).join('')}`:''}</div>
+  <div class="box"><h3 style="font-size:18px;margin-bottom:10px">Structura propusă</h3>${fid}<div class="secs">${secs}</div></div>
+  ${(a.pchanges||[]).length?`<div class="box"><h3 style="font-size:18px;margin-bottom:6px">Repetiții, tăieturi și modificări</h3>${a.pchanges.map(c=>`<div class="ch"><b>${esc(c.type)}</b>: ${esc(c.what)}<em>${esc(c.why)}</em></div>`).join('')}</div>`:''}</div>`;
+  el.querySelector('.x1').textContent=a.summary||'';el.querySelector('.x2').textContent=a.meter||'';el.querySelector('.x3').textContent=a.rhyme||'';el.querySelector('.x4').textContent=a.arc||'';
+}
+$('#poemgo').onclick=async e=>{
+  const st=$('#s4'),poem=$('#ptext').value.trim();
+  if(poem.split('\n').filter(x=>x.trim()).length<4){st.className='status err';st.textContent='Lipește textul poeziei (cel puțin câteva versuri).';return}
+  const mode=$('#pmode').value,l=$('#plang').value,ln=LANGS.find(x=>x[0]===l)[1];
+  const author=$('#pauthor').value.trim(),ptitle=$('#ptitle').value.trim();
+  const useProf=$('#pprof').checked&&P.analysis;
+  busy(e.target,true);
+  try{
+    const r=await ask(`You are a songwriter and prosody expert who turns poems into songs.
+
+POEM
+Title: ${ptitle||'(untitled)'}
+Author: ${author||'(not given)'}
+Language: ${ln}
+"""
+${poem}
+"""
+
+FIDELITY MODE
+${MODE_RULES[mode]}
+
+MUSICAL DIRECTION
+Genre and mood: ${$('#pgenre').value.trim()||'choose what suits the poem'}
+Vocals: ${$('#pvoc').value}
+Target length: ${$('#pdur').value}
+${useProf?'Listener taste profile (let it shape the style prompt, not the words):\n'+profText():''}
+
+TASKS
+1. Analyse the poem: meter and typical syllables per line, rhyme scheme, number and length of stanzas, the emotional arc, and which lines are the most quotable and singable.
+2. Choose the chorus: the lines that carry the central image or the title and still sound good when repeated several times. Explain why.
+3. Propose the song structure (Intro, Verse 1, Pre-Chorus, Chorus, Post-Chorus, Verse 2, Bridge, Final Chorus, Outro, instrumental sections as needed), sized to the target length. Corresponding verses should have similar line counts and syllables. Use repetition the way hit songs do: the chorus recurs, and a short hook may repeat. Cut what would make the song too long or break its flow.
+4. List every repetition, cut, reorder and modification with a short reason.
+
+RULES
+- All explanatory text in clean Romanian.
+- Section names in English, as Suno tags. "hint" is a short English performance hint (e.g. "soft, close-mic").
+- Each item of "lines" is one sung line. Instrumental sections have an empty "lines" array.
+- Style prompt: English, at most 800 characters, comma-separated: genre, tempo feel, instrumentation, vocal type and delivery, production, mood arc; no artist, poet or title names; end it with "natural ending with instrumental outro and gradual fade-out".
+
+Return ONLY JSON:
+{"title":"song title","analysis":{"summary":"2-3 sentences","meter":"...","rhyme":"...","arc":"..."},
+"hooks":[{"text":"exact line(s) from the poem","why":"..."}],
+"structure":[{"section":"Verse 1","hint":"...","source":"de unde vine, de ex. strofa 2, versurile 1-4","lines":["..."]}],
+"changes":[{"type":"repetare|eliminare|reordonare|modificare|adăugare","what":"...","why":"..."}],
+"style":"...","concept":"2-3 sentences in Romanian: how the poem became a song"}`,st,'Analizez poezia');
+    const structure=(r.structure||[]).map(x=>({section:String(x.section||'Section'),hint:String(x.hint||''),source:String(x.source||''),lines:(Array.isArray(x.lines)?x.lines:[]).map(String).filter(t=>t.trim())}));
+    if(!structure.length)throw new Error('Claude nu a propus nicio structură. Reîncearcă.');
+    const lyrics=withOutro(structure.map(x=>`[${x.section}${x.hint?': '+x.hint:''}]${x.lines.length?'\n'+x.lines.join('\n'):''}`).join('\n\n'));
+    let style=clean(r.style||'');if(author.length>=3)style=style.replace(wordRe(author),'').replace(/\s*,\s*(,\s*)+/g,', ').trim();
+    if(!/fade|outro|natural ending/i.test(style))style=style.replace(/[.\s]+$/,'')+', natural ending with instrumental outro and gradual fade-out';
+    if(style.length>1000){style=style.slice(0,1000);style=style.slice(0,Math.max(style.lastIndexOf(','),900)).trim()}
+    const missing=mode==='free'?[]:fidelity(structure,poem);
+    song={id:'s'+Date.now().toString(36),kind:'poem',date:new Date().toLocaleDateString('ro-RO'),lang:l,title:r.title||ptitle||'Fără titlu',concept:(r.concept||'')+(author?` Text: ${author}.`:''),lyrics,style,changes:[],verdict:'',flags:flagged(style),
+      poem:{title:ptitle,author,mode},analysis:{summary:r.analysis?.summary||'',meter:r.analysis?.meter||'',rhyme:r.analysis?.rhyme||'',arc:r.analysis?.arc||'',hooks:(r.hooks||[]).slice(0,4),structure,pchanges:r.changes||[],missing}};
+    P.songs=[song,...(P.songs||[])].slice(0,8);
+    st.textContent=missing.length?'Gata, dar verifică versurile marcate.':'Gata.';
+    paintSong();paintHist();paintFb();save();
+  }catch(err){fail(st,err)}
+  busy(e.target,false);
+};
+function paintHist(){const s=P.songs||[];$('#histw').innerHTML=s.length>1?`<h3 style="font-size:18px;margin-top:26px">Cântece anterioare</h3><div class="hist">${s.map(x=>`<button data-s="${esc(x.id)}">${esc(x.title)} · ${esc(x.date)}</button>`).join('')}</div>`:''}
+$('#histw').addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(!b)return;song=P.songs.find(x=>x.id===b.dataset.s);paintSong();paintFb();window.scrollTo({top:0})});
+
+/* step 3 */
+function paintFb(){
+  const has=!!song;$('#fbform').hidden=!has;$('#fbsong').hidden=has;
+  if(has){$('#fbsong').hidden=false;$('#fbsong').className='hint';$('#fbsong').textContent='Feedback pentru: '+song.title}
+  else{$('#fbsong').className='empty';$('#fbsong').textContent='Scrie mai întâi un cântec la pasul 2.'}
+  const f=P.feedback||[];
+  $('#fblist').innerHTML=f.length?f.map(x=>`<li><b>${esc(x.title)}</b> · versuri ${esc(x.r1||'–')}, stil ${esc(x.r2||'–')}, general ${esc(x.r3||'–')}<br>${esc(x.note)}</li>`).join(''):'<li class="hint">Încă nimic.</li>';
+}
+$('#fsave').onclick=()=>{
+  if(!song)return;const fb={title:song.title,date:new Date().toLocaleDateString('ro-RO'),r1:$('#r1').value,r2:$('#r2').value,r3:$('#r3').value,note:$('#fnote').value.trim()};
+  if(!fb.r1&&!fb.r2&&!fb.r3&&!fb.note)return;
+  P.feedback=[fb,...(P.feedback||[])].slice(0,20);for(const id of ['#r1','#r2','#r3','#fnote'])$(id).value='';paintFb();save();
+};
+$('#update').onclick=async e=>{
+  const st=$('#s3');if(!P.analysis||!(P.feedback||[]).length){st.className='status err';st.textContent='Ai nevoie de un profil și de cel puțin un feedback.';return}
+  busy(e.target,true);
+  try{
+    const r=await ask(`Update this musical taste profile using the user's feedback on songs generated from it. Change only what the feedback supports; keep everything else as is. Changes based on feedback get confidence "estimat" unless the user stated the preference explicitly, in which case "documentat". Romanian for descriptive text, English for styleSeeds (no artist names or song titles).
+
+PROFILE
+${profText()}
+Signature: ${P.analysis.signature}
+
+FEEDBACK (ratings 1-5; newest first)
+${P.feedback.map(f=>`- "${f.title}": lyrics ${f.r1||'?'}, style fit ${f.r2||'?'}, overall ${f.r3||'?'}. Note: ${f.note||'(none)'}`).join('\n')}
+
+Return ONLY JSON: {"dimensions":[{"key":"...","label":"...","value":"...","confidence":"documentat|estimat|incert"}],"styleSeeds":"...","signature":"...","changed":"2-3 sentences in Romanian on what changed and why"} with exactly these keys in order: ${DIMS.map(d=>d[0]).join(', ')}.`,st,'Actualizez profilul');
+    P.analysis.dimensions=DIMS.map(([k,l],i)=>{const d=(r.dimensions||[]).find(x=>x.key===k);const o=P.analysis.dimensions[i];return d?{key:k,label:l,value:d.value||o.value,confidence:['documentat','estimat','incert'].includes(d.confidence)?d.confidence:o.confidence}:o});
+    if(r.styleSeeds)P.analysis.styleSeeds=r.styleSeeds;if(r.signature)P.analysis.signature=r.signature;
+    paintProfile();$('#upd').innerHTML='<div class="box" id="updt"></div>';$('#updt').textContent=r.changed||'Profil actualizat.';st.textContent='Gata. Vezi pasul 1.';save();
+  }catch(err){fail(st,err)}
+  busy(e.target,false);
+};
+
+function paintAll(){$('#pname').value=P.name||'';$('#refs').value=P.refs||'';$('#desc').value=P.desc||'';renderList();paintProfile();paintNeed();paintSong();paintHist();paintFb()}
+paintAll();
+
+/* Anthropic API, browser storage */
+let KEY='',MODEL='claude-sonnet-5-5';
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
+const ss={get:k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{v==null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch(e){}}};
+function paintKey(){$('#keyst').textContent=KEY?'setată · '+$('#model').selectedOptions[0].text.split(' · ')[0]:'nesetată — necesară pentru generare'}
+KEY=ls.get('musedna:key')||ss.get('musedna:key')||'';MODEL=ls.get('musedna:model')||MODEL;
+$('#model').value=MODEL;$('#keyrem').checked=!!ls.get('musedna:key');$('#apikey').value=KEY;$('#keybox').open=!KEY;paintKey();
+$('#model').onchange=e=>{MODEL=e.target.value;ls.set('musedna:model',MODEL);paintKey()};
+$('#keysave').onclick=()=>{KEY=$('#apikey').value.trim();const rem=$('#keyrem').checked;
+  ls.set('musedna:key',rem&&KEY?KEY:null);ss.set('musedna:key',KEY||null);paintKey();if(KEY)$('#keybox').open=false};
+$('#keyclear').onclick=()=>{KEY='';$('#apikey').value='';ls.set('musedna:key',null);ss.set('musedna:key',null);paintKey()};
+
+sample=async(prompt,{onText}={})=>{
+  const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':KEY,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+    body:JSON.stringify({model:MODEL,max_tokens:16000,stream:true,messages:[{role:'user',content:prompt}]})});
+  if(!res.ok){let m='Eroare '+res.status;try{const j=await res.json();if(j.error&&j.error.message)m=j.error.message}catch(e){}const er=new Error(m);er.status=res.status;throw er}
+  const rd=res.body.getReader(),dec=new TextDecoder();let buf='',text='';
+  for(;;){const {done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});
+    let i;while((i=buf.indexOf('\n\n'))>=0){const chunk=buf.slice(0,i);buf=buf.slice(i+2);
+      for(const line of chunk.split('\n')){if(!line.startsWith('data:'))continue;let ev;try{ev=JSON.parse(line.slice(5))}catch(e){continue}
+        if(ev.type==='content_block_delta'&&ev.delta&&ev.delta.type==='text_delta'){text+=ev.delta.text;onText&&onText({text})}
+        else if(ev.type==='error'){const er=new Error((ev.error&&ev.error.message)||'Eroare de la Anthropic');er.status=ev.error&&ev.error.type==='overloaded_error'?529:0;throw er}}}}
+  return {text};
+};
+
+const STORE='musedna:profiles';
+const readAll=()=>{try{return JSON.parse(ls.get(STORE)||'{}')}catch(e){return {}}};
+const writeAll=o=>{localStorage.setItem(STORE,JSON.stringify(o))};
+db={doc:p=>{const id=p.split('/').pop();return{set:async d=>{const o=readAll();o[id]=d;writeAll(o)},delete:async()=>{const o=readAll();delete o[id];writeAll(o)}}},
+    collection:()=>({get:async()=>({docs:Object.values(readAll()).map(v=>({data:()=>v}))})})};
+uid='local';
+(async()=>{try{
+  const snap=await db.collection().get();
+  list=snap.docs.map(x=>x.data()).filter(x=>x&&x.id).sort((a,b)=>(b.updated||0)-(a.updated||0));
+  if(list.length&&!pid&&!P.analysis){load(list[0]);saveState('Profil încărcat')}else{renderList();saveState(list.length?list.length+' profiluri salvate':'Profilul se salvează după prima analiză')}
+}catch(e){saveState('Profilurile salvate nu s-au putut încărca')}})();
+}
+</script>
+</body>
+</html>
