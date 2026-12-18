@@ -333,13 +333,16 @@ const clean=s=>{let n=s;for(const b of banned())n=n.replace(wordRe(b),'');return
 const withOutro=t=>{t=String(t||'').replace(/^\s*(title|titlu)\s*:[^\n]*\n+/i,'').replace(/\s+$/,'');const tail=t.split('\n').slice(-4).join(' ');if(/\[(end|fade out)\]/i.test(tail))return t;return t+'\n\n[Instrumental Outro: band plays out, gradual fade out]\n[Fade Out]\n[End]'};
 const profText=()=>P.analysis.dimensions.map(d=>`- ${d.label} [${d.confidence}]: ${d.value}`).join('\n')+`\nShared core: ${P.analysis.common}\nContrasts: ${P.analysis.differences}\nStyle seeds: ${P.analysis.styleSeeds}`;
 
+const fbNotes=()=>(P.feedback||[]).filter(f=>f.note&&f.note.trim()).slice(0,6).map(f=>`- on "${f.title}": ${f.note.trim()}`).join('\n');
+const archText=a=>a?[`Time: ${a.time||'?'}, tempo: ${a.bpm||'?'}, feel: ${a.feel||'?'}`].concat((a.sections||[]).map(s=>`- ${s.section}: ${s.lines||'?'} lines, ${s.syllables||'?'} syllables per line, stress pattern ${s.pattern||'?'}`)).join('\n'):'(none)';
+
 $('#compose').onclick=async e=>{
   const st=$('#s2');if(!P.analysis){tab('t1');return}
   busy(e.target,true);
   const l=$('#lang').value,ln=LANGS.find(x=>x[0]===l)[1],f=+fid.value;
   const fidTxt=f>=70?'stay close to the profile':f>=40?'balance the profile with fresh choices':'use the profile only as a starting point and explore';
   try{
-    const d=await ask(`You are a songwriter. Write an ORIGINAL song shaped by this musical taste profile.
+    const d=await ask(`You are a songwriter who writes words FOR music. Write an ORIGINAL song shaped by this musical taste profile.
 
 PROFILE
 ${profText()}
@@ -352,29 +355,73 @@ Emotional character: ${$('#mood').value}
 Target length: ${$('#dur').value}
 Fidelity: ${f}% — ${fidTxt}
 
+METHOD — in this order
+1. Architecture first: choose the time signature, tempo and rhythmic feel, then fix for each section type its number of lines, syllables per line and the stress pattern that fits the beat (e.g. ternary "da-DUM-da da-DUM-da" for 6/8 or 3/4, binary "da-DUM da-DUM" for 4/4).
+2. Write the lyrics inside that architecture: stressed syllables of natural speech fall on strong beats; corresponding lines match in syllables.
+3. Write the style prompt from the same architecture, so that the words and the music agree.
+
 RULES
 - Original lyrics only; never reuse lines, hooks or distinctive phrases from the reference songs; no artist names or song titles anywhere.
-- Idiomatic, natural word stress on strong beats, singable; fresh concrete images over clichés; unforced rhymes (slant rhyme is fine); balanced line lengths within a section.
+- Singability comes before literary polish: plain words, natural word order, repetition where it serves the hook. Prefer fresh concrete images to stock phrases; unforced rhymes (slant rhyme is fine); avoid rhyming a word with itself.
 - Suno structure tags on their own lines: [Intro], [Verse 1], [Pre-Chorus], [Chorus], [Bridge], [Outro] etc. Short performance hints inside tags are allowed, e.g. [Verse 1: soft, close-mic].
 - The song must never stop abruptly: after the last sung line, end with an instrumental outro tag that lets the band play out and fade, e.g. [Instrumental Outro: main riff returns, band plays out, gradual fade out], then [Fade Out] and [End] as the final lines.
-- Style prompt: English, at most 900 characters, comma-separated: genre, tempo feel or BPM range, time signature if relevant, instrumentation, vocal type and delivery, production, mood arc, and always a natural ending (instrumental outro, gradual fade-out). No artist names, no song titles.
+- Style prompt: English, at most 900 characters, comma-separated, operational only. In this order: technical parameters (genre, time signature, tempo or BPM, harmony, instrumentation, vocal type and range), structural instructions (how the arrangement builds, entrances, interludes), then 2-4 expressive words for the mood; always a natural ending (instrumental outro, gradual fade-out). No evaluative words with no musical content (timeless, magnificent, elegant, catchy, strong identity). Never write "no X" in the style prompt.
+- Exclusions: what Suno must avoid goes ONLY in "exclude", a short comma-separated English list for Suno's exclude field (e.g. electronic beats, autotune, heavy vibrato).
 
-Return ONLY JSON: {"title":"...","lyrics":"lyrics with \\n line breaks","style":"...","concept":"1-2 sentences in Romanian: how the profile shaped this song"}`,st,'1/2 · Scriu ciorna');
-    const ed=await ask(`You are an exacting lyrics editor with native command of ${ln}. Review these lyrics, which will be sung.
-Check: syllable balance between corresponding lines, natural lexical stress on strong beats, forced or predictable rhymes, word order bent only for rhyme, clichés and filler, mixed or inconsistent metaphors, grammar and idiom. Prefer idiomatic, singable language over mechanical metre. Keep the structure tags and the concept; do not lengthen the song. Leave good lines unchanged.
+Return ONLY JSON, in this key order: {"architecture":{"time":"6/8","bpm":"74","feel":"...","sections":[{"section":"Verse","lines":4,"syllables":"11-12","pattern":"..."}]},"title":"...","lyrics":"lyrics with \\n line breaks","style":"...","exclude":"...","concept":"1-2 sentences in Romanian: how the profile shaped this song"}`,st,'1/3 · Fixez arhitectura și scriu ciorna');
+    const notes=fbNotes();
+    const cr=await ask(`You are a demanding song critic with native command of ${ln}. Judge these lyrics and this Suno style prompt as a SONG that will be sung, not as a poem on the page. Find the defects without mercy, but be fair: a repetition, a simple word or a predictable rhyme can be a legitimate musical choice.
 
-Title: ${d.title}
-Lyrics:
+ARCHITECTURE (the metre the lyrics must follow)
+${archText(d.architecture)}
+
+TITLE: ${d.title}
+LYRICS:
 ${d.lyrics}
 
-Return ONLY JSON: {"lyrics":"revised full lyrics","changes":[{"before":"original line","after":"revised line","why":"short reason in Romanian"}],"verdict":"1-2 sentences in Romanian on the final text"}. At most 12 changes.`,st,'2/2 · Editorul revizuiește');
-    let style=clean(d.style||'');
+STYLE PROMPT:
+${d.style}
+EXCLUDE: ${d.exclude||'(none)'}
+${notes?`\nWHAT THIS LISTENER HAS NOTICED IN EARLIER SONGS (weigh these heavily):\n${notes}\n`:''}
+Check: stress of natural speech against the architecture's strong beats; syllable balance between corresponding lines; rhymes that are forced, identical (a word rhymed with itself) or missing where the scheme expects one; clichés and filler; redundancy (e.g. "sailors who sail"); contrasts that do not hold; mixed metaphors; grammar and idiom; whether the style prompt matches the lyrics (time signature, tempo, mood, vocal) and whether it contains evaluative words with no musical content or exclusions that belong in "exclude".
+Severity: "grav" only when the defect will be heard or will hurt the song (stress against the beat, a line that cannot be sung naturally, a contradiction, a broken rhyme scheme in the chorus, a style that contradicts the lyrics). Everything else is "minor".
+Also list the best lines, the ones a reviser must not touch.
+
+Return ONLY JSON: {"issues":[{"line":"the exact line, or STYLE","problem":"short, in Romanian","type":"accent|metru|rimă|clișeu|sens|gramatică|stil","severity":"grav|minor","suggestion":"short, in Romanian"}],"keep":["exact best lines"],"summary":"1-2 sentences in Romanian"}. At most 14 issues, the most important first.`,st,'2/3 · Criticul citește');
+    const issues=(cr.issues||[]).filter(x=>x&&x.problem).map(x=>({line:String(x.line||''),problem:String(x.problem),type:String(x.type||''),severity:x.severity==='grav'?'grav':'minor',suggestion:String(x.suggestion||'')}));
+    const grave=issues.filter(x=>x.severity==='grav');
+    let ed={lyrics:d.lyrics,style:d.style,exclude:d.exclude,changes:[],verdict:cr.summary||''};
+    if(grave.length){
+      ed=await ask(`You are a careful song reviser with native command of ${ln}. Fix ONLY the serious defects listed below. Everything else stays exactly as it is: every line not named below, every line in KEEP, the structure tags, the length and the concept. Do not polish what works: a revision that removes the song's spontaneity is a failure.
+
+ARCHITECTURE
+${archText(d.architecture)}
+
+TITLE: ${d.title}
+LYRICS:
+${d.lyrics}
+
+STYLE PROMPT:
+${d.style}
+EXCLUDE: ${d.exclude||'(none)'}
+
+SERIOUS DEFECTS TO FIX
+${grave.map((x,i)=>`${i+1}. ${x.line}: ${x.problem} (suggestion: ${x.suggestion})`).join('\n')}
+
+KEEP UNCHANGED
+${(cr.keep||[]).map(k=>'- '+k).join('\n')||'(none named)'}
+
+Return ONLY JSON: {"lyrics":"full lyrics","style":"style prompt (changed only if a defect concerns STYLE)","exclude":"exclude list","changes":[{"before":"original line or STYLE","after":"revised","why":"short reason in Romanian"}],"verdict":"1-2 sentences in Romanian on the final song"}`,st,'3/3 · Revizorul corectează');
+    }
+    let style=clean(ed.style||d.style||'');
     if(!/fade|outro|natural ending/i.test(style))style=style.replace(/[.\s]+$/,'')+', natural ending with instrumental outro and gradual fade-out';
-    if(style.length>1000){try{const s=await ask(`Shorten this Suno style prompt to at most 900 characters. Keep the most important descriptors. English, comma-separated, no artist names or song titles.\n\n${style}\n\nReturn ONLY JSON {"style":"..."}`,st,'Scurtez promptul');style=clean(s.style||style)}catch(_){}}
+    if(style.length>1000){try{const s=await ask(`Shorten this Suno style prompt to at most 900 characters. Keep the technical and structural descriptors first. English, comma-separated, no artist names or song titles.\n\n${style}\n\nReturn ONLY JSON {"style":"..."}`,st,'Scurtez promptul');style=clean(s.style||style)}catch(_){}}
     if(style.length>1000){style=style.slice(0,1000);style=style.slice(0,Math.max(style.lastIndexOf(','),900)).trim()}
-    song={id:'s'+Date.now().toString(36),date:new Date().toLocaleDateString('ro-RO'),lang:l,title:d.title,concept:d.concept,draft:d.lyrics,lyrics:withOutro(ed.lyrics||d.lyrics),changes:ed.changes||[],verdict:ed.verdict||'',style,flags:flagged(style)};
+    const exclude=clean(String(ed.exclude||d.exclude||'')).slice(0,1000);
+    song={id:'s'+Date.now().toString(36),date:new Date().toLocaleDateString('ro-RO'),lang:l,title:d.title,concept:d.concept,draft:d.lyrics,lyrics:withOutro(ed.lyrics||d.lyrics),
+      changes:ed.changes||[],verdict:ed.verdict||cr.summary||'',style,exclude,flags:flagged(style),arch:d.architecture||null,issues,critic:cr.summary||''};
     P.songs=[song,...(P.songs||[])].slice(0,8);
-    st.textContent='Gata.';paintSong();paintHist();paintFb();save();
+    st.textContent=grave.length?'Gata.':'Gata. Criticul n-a găsit defecte grave, așa că ciorna a rămas neatinsă.';paintSong();paintHist();paintFb();save();
   }catch(err){fail(st,err)}
   busy(e.target,false);
 };
@@ -384,11 +431,14 @@ function fillSong(el,s){
   <div class="boxh"><h2 class="stt"></h2><button data-c="title">Copiază titlul</button></div>
   <p class="concept scc"></p>
   <div class="box"><div class="boxh"><h3>Prompt de stil</h3><span class="cnt${n>1000?' over':''}">${n} / 1000 caractere</span><button data-c="style">Copiază</button></div><div class="style sst"></div>${(s.flags||[]).length?`<p class="hint" style="color:var(--acc);margin:10px 0 0">Atenție: ${s.flags.map(f=>'„'+esc(f)+'”').join(', ')} e și titlul unei piese de referință. L-am lăsat în prompt, pentru că poate fi un termen muzical; șterge-l dacă aici e folosit ca titlu.</p>`:''}</div>
+  ${s.exclude?`<div class="box"><div class="boxh"><h3>De evitat</h3><span class="cnt">pentru câmpul Exclude styles din Suno</span><button data-c="exclude">Copiază</button></div><div class="style sex"></div></div>`:''}
+  ${s.arch?`<div class="box arch"><h3 style="margin-bottom:6px">Arhitectura</h3><p class="sar"></p>${(s.arch.sections||[]).map(x=>`<div class="ch"><b>${esc(x.section||'')}</b>: ${esc(String(x.lines||'?'))} versuri × ${esc(String(x.syllables||'?'))} silabe<em>${esc(x.pattern||'')}</em></div>`).join('')}</div>`:''}
   <div class="box"><div class="boxh"><h3>Versuri</h3><span class="cnt">cifrele = silabe aproximative; roșu = vers mult mai lung sau mai scurt decât restul secțiunii</span><button data-c="lyrics">Copiază</button></div>
   <div class="ly">${lyricsHTML(s.lyrics,s.lang)}</div>
-  ${ch.length?`<details><summary>Ce a schimbat editorul (${ch.length})</summary><p class="svd"></p>${ch.map(c=>`<div class="ch"><s>${esc(c.before)}</s><br>${esc(c.after)}<em>${esc(c.why)}</em></div>`).join('')}</details>`:''}</div>
+  ${(s.issues||[]).length?`<details><summary>Ce a găsit criticul (${s.issues.filter(x=>x.severity==='grav').length} grave, ${s.issues.filter(x=>x.severity!=='grav').length} minore)</summary><p class="hint scr"></p>${s.issues.map(x=>`<div class="ch"><b style="color:${x.severity==='grav'?'var(--acc)':'var(--mute)'}">${x.severity==='grav'?'grav':'minor'} · ${esc(x.type)}</b> ${esc(x.line)}<em>${esc(x.problem)}${x.suggestion?' — '+esc(x.suggestion):''}</em></div>`).join('')}<p class="hint">Revizorul corectează doar defectele grave. Pe cele minore le lasă intenționat, ca să nu se piardă naturalețea textului.</p></details>`:''}
+  ${ch.length?`<details><summary>Ce a schimbat ${s.issues?'revizorul':'editorul'} (${ch.length})</summary><p class="svd"></p>${ch.map(c=>`<div class="ch"><s>${esc(c.before)}</s><br>${esc(c.after)}<em>${esc(c.why)}</em></div>`).join('')}</details>`:''}</div>
   <div class="bar"><button data-c="all">Copiază tot</button><button data-c="tofb">Dă feedback</button></div></div>`;
-  el.querySelector('.stt').textContent=s.title;el.querySelector('.scc').textContent=s.concept||'';el.querySelector('.sst').textContent=s.style;
+  el.querySelector('.stt').textContent=s.title;{const x=el.querySelector('.sex');if(x)x.textContent=s.exclude;const a=el.querySelector('.sar');if(a)a.textContent=`${s.arch.time||''} · ${s.arch.bpm||''} BPM · ${s.arch.feel||''}`;const c=el.querySelector('.scr');if(c)c.textContent=s.critic||''}el.querySelector('.scc').textContent=s.concept||'';el.querySelector('.sst').textContent=s.style;
   const v=el.querySelector('.svd');if(v)v.textContent=s.verdict||'';
 }
 function paintSong(){
@@ -401,7 +451,7 @@ const songClick=async e=>{
   const k=b.dataset.c;if(!k)return;
   if(k==='tofb'){tab('t3');return}
   const credit=song.poem&&song.poem.author?`\n\nTEXT: ${song.poem.author}`:'';
-  const txt=k==='all'?`${song.title}${credit}\n\nSTYLE:\n${song.style}\n\nLYRICS:\n${song.lyrics}`:song[k];
+  const txt=k==='all'?`${song.title}${credit}\n\nSTYLE:\n${song.style}${song.exclude?`\n\nEXCLUDE STYLES:\n${song.exclude}`:''}\n\nLYRICS:\n${song.lyrics}`:song[k];
   const old=b.textContent;try{await navigator.clipboard.writeText(txt);b.textContent='Copiat ✓'}catch(_){b.textContent='Copierea a fost blocată'}
   setTimeout(()=>b.textContent=old,1600);
 };
